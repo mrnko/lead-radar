@@ -9,7 +9,7 @@ import type {
   SettingRecord,
 } from '../domain/schemas';
 
-export class LocalScoutDatabase extends Dexie {
+export class LeadRadarDatabase extends Dexie {
   searchJobs!: EntityTable<SearchJob, 'id'>;
   leads!: EntityTable<Lead, 'id'>;
   jobReferences!: EntityTable<JobReference, 'id'>;
@@ -17,7 +17,7 @@ export class LocalScoutDatabase extends Dexie {
   settings!: EntityTable<SettingRecord, 'key'>;
   diagnostics!: EntityTable<DiagnosticSnapshot, 'id'>;
 
-  constructor(name = 'LocalScout') {
+  constructor(name = 'LeadRadar') {
     super(name);
     this.version(1).stores({
       searchJobs: 'id,status,tabId,createdAt,finishedAt',
@@ -31,4 +31,4 @@ export class LocalScoutDatabase extends Dexie {
   }
 }
 
-export const db = new LocalScoutDatabase();
+export const db = new LeadRadarDatabase();

@@ -1,23 +1,24 @@
-# Задачи
+# Завдання
 
-- [x] Этап 1: документация и scaffold
-- [x] Этап 2: доменная логика и IndexedDB
-- [x] Этап 3: MV3 runtime и восстановление
-- [x] Этап 4: Google Maps DOM provider
-- [x] Этап 5: интерфейс и пользовательские функции
-- [x] Этап 6: MVP-проверка и E2E
-- [x] Этап 7: Chrome Web Store package
+- [x] Етап 1: документація та scaffold
+- [x] Етап 2: доменна логіка й IndexedDB
+- [x] Етап 3: MV3 runtime і відновлення
+- [x] Етап 4: Google Maps DOM provider
+- [x] Етап 5: інтерфейс і користувацькі функції
+- [x] Етап 6: MVP-перевірка й E2E
+- [x] Етап 7: Chrome Web Store package
 
-## Журнал проверок
+## Журнал перевірок
 
-После каждого этапа записываются результаты `typecheck`, `lint`, `test` и `build`, затем создаётся отдельный логический commit.
+Після кожного етапу записуються результати `typecheck`, `lint`, `test` і `build`, потім створюється окремий логічний commit.
 
-- Этап 1: typecheck ✓, lint ✓, tests 1/1 ✓, build ✓.
-- Этап 2: typecheck ✓, lint ✓, tests 22/22 ✓, build ✓.
-- Этап 3: typecheck ✓, lint ✓, tests 27/27 ✓, build ✓.
-- Этап 4: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; EN/UK/RU fixtures ✓.
-- Этап 5: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; визуальная проверка desktop/400px ✓.
-- Этап 6: typecheck ✓, lint ✓, unit/integration 32/32 ✓, Playwright 2/2 ✓, MV3 build audit ✓.
-- Этап 7: typecheck ✓, lint ✓, unit/integration 33/33 ✓, Playwright 2/2 ✓, icons/screenshots/ZIP ✓, remote code/eval audit ✓.
-- Финальный аудит: ожидание позднего feed, безопасная очистка активной задачи и upsert пресетов ✓.
-- Исправление мигания UI: фоновое обновление больше не включает loading-state; регрессионный E2E ✓.
+- Етап 1: typecheck ✓, lint ✓, tests 1/1 ✓, build ✓.
+- Етап 2: typecheck ✓, lint ✓, tests 22/22 ✓, build ✓.
+- Етап 3: typecheck ✓, lint ✓, tests 27/27 ✓, build ✓.
+- Етап 4: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; EN/UK/RU fixtures ✓.
+- Етап 5: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; візуальна перевірка desktop/400px ✓.
+- Етап 6: typecheck ✓, lint ✓, unit/integration 32/32 ✓, Playwright 2/2 ✓, MV3 build audit ✓.
+- Етап 7: typecheck ✓, lint ✓, unit/integration 33/33 ✓, Playwright 2/2 ✓, icons/screenshots/ZIP ✓, remote code/eval audit ✓.
+- Фінальний аудит: очікування пізнього feed, безпечне очищення активного завдання й upsert пресетів ✓.
+- Виправлення мерехтіння UI: фонове оновлення більше не вмикає loading-state; регресійний E2E ✓.
+- Українська локалізація та перейменування на LeadRadar: typecheck ✓, lint ✓, unit/integration 33/33 ✓, Playwright 3/3 ✓, screenshots/ZIP ✓.

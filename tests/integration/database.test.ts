@@ -1,18 +1,18 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { defaultFilters, type SearchJob } from '../../src/domain/schemas';
-import { LocalScoutDatabase } from '../../src/storage/database';
+import { LeadRadarDatabase } from '../../src/storage/database';
 
-const databases: LocalScoutDatabase[] = [];
+const databases: LeadRadarDatabase[] = [];
 
 afterEach(async () => {
   await Promise.all(databases.map((database) => database.delete()));
   databases.length = 0;
 });
 
-describe('LocalScoutDatabase', () => {
+describe('LeadRadarDatabase', () => {
   it('stores jobs and enforces one duplicate key per job', async () => {
-    const database = new LocalScoutDatabase(`test-${crypto.randomUUID()}`);
+    const database = new LeadRadarDatabase(`test-${crypto.randomUUID()}`);
     databases.push(database);
     const job: SearchJob = {
       id: 'job-1',

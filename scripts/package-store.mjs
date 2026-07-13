@@ -4,7 +4,7 @@ import { ZipArchive } from 'archiver';
 
 const manifest = JSON.parse(await readFile('dist/manifest.json', 'utf8'));
 await mkdir('release', { recursive: true });
-const outputPath = `release/localscout-${manifest.version}.zip`;
+const outputPath = `release/leadradar-${manifest.version}.zip`;
 const output = createWriteStream(outputPath);
 const archive = new ZipArchive({ zlib: { level: 9 } });
 

@@ -58,7 +58,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
       const snapshot = await loadSnapshot();
       set({ ...snapshot, loading: false, error: null });
     } catch (error) {
-      set({ error: error instanceof Error ? error.message : 'Не удалось загрузить данные', loading: false });
+      set({ error: error instanceof Error ? error.message : 'Не вдалося завантажити дані', loading: false });
     }
   },
 
@@ -68,7 +68,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
       await sendRuntime<SearchJob>({ type: 'JOB_START', input });
       await get().refresh();
     } catch (error) {
-      set({ error: error instanceof Error ? error.message : 'Не удалось запустить поиск' });
+      set({ error: error instanceof Error ? error.message : 'Не вдалося запустити пошук' });
     }
   },
 

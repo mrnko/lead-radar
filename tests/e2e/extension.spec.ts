@@ -33,12 +33,12 @@ test.afterAll(async () => {
 test('loads both extension surfaces', async () => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extensionId}/app.html#/search`);
-  await expect(page.getByRole('heading', { name: 'Новый поиск' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Лиды' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Новий пошук' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ліди' })).toBeVisible();
 
   const sidepanel = await context.newPage();
   await sidepanel.goto(`chrome-extension://${extensionId}/sidepanel.html`);
-  await expect(sidepanel.getByRole('heading', { name: 'Новый поиск' })).toBeVisible();
+  await expect(sidepanel.getByRole('heading', { name: 'Новий пошук' })).toBeVisible();
   await page.close();
   await sidepanel.close();
 });
@@ -46,32 +46,32 @@ test('loads both extension surfaces', async () => {
 test('keeps search form mounted during background refresh', async () => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extensionId}/app.html#/search`);
-  await page.getByLabel('Запрос').fill('stable query');
+  await page.getByLabel('Запит').fill('stable query');
 
   await page.waitForTimeout(1_800);
 
-  await expect(page.getByLabel('Запрос')).toHaveValue('stable query');
+  await expect(page.getByLabel('Запит')).toHaveValue('stable query');
   await page.close();
 });
 
 test('starts, pauses, resumes and stops a job through MV3 messaging', async () => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extensionId}/app.html#/search`);
-  await page.getByLabel('Запрос').fill('clinic');
-  await page.getByLabel('Город').fill('Kyiv');
-  await page.getByLabel('Лимит').fill('10');
-  await page.getByRole('button', { name: 'Начать сбор' }).click();
+  await page.getByLabel('Запит').fill('clinic');
+  await page.getByLabel('Місто').fill('Kyiv');
+  await page.getByLabel('Ліміт').fill('10');
+  await page.getByRole('button', { name: 'Почати збір' }).click();
 
-  await expect(page.getByText('Текущая задача')).toBeVisible();
+  await expect(page.getByText('Поточне завдання')).toBeVisible();
   await page.getByRole('button', { name: 'Пауза' }).click();
-  await expect(page.getByRole('button', { name: 'Продолжить' })).toBeVisible();
-  await page.getByRole('button', { name: 'Продолжить' }).click();
+  await expect(page.getByRole('button', { name: 'Продовжити' })).toBeVisible();
+  await page.getByRole('button', { name: 'Продовжити' }).click();
   // The fixture may immediately finish or safely pause after resume; stop remains deterministic.
-  await page.getByRole('button', { name: 'Стоп' }).click();
-  await expect(page.getByText('Остановлена')).toBeVisible();
+  await page.getByRole('button', { name: 'Зупинити' }).click();
+  await expect(page.getByText('Зупинено')).toBeVisible();
 
-  await page.getByRole('link', { name: 'История' }).click();
-  await expect(page.getByRole('heading', { name: 'История' })).toBeVisible();
+  await page.getByRole('link', { name: 'Історія' }).click();
+  await expect(page.getByRole('heading', { name: 'Історія' })).toBeVisible();
   await expect(page.getByText('clinic')).toBeVisible();
   await page.close();
 });

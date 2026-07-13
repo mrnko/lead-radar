@@ -8,7 +8,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         <span className="size-1.5 rounded-full bg-white" />
         <span className="absolute right-1 top-1 h-2 w-px rotate-45 bg-white" />
       </div>
-      {!compact && <span className="text-lg font-semibold tracking-tight">LocalScout</span>}
+      {!compact && <span className="text-lg font-semibold tracking-tight">LeadRadar</span>}
     </div>
   );
 }
@@ -65,13 +65,13 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
 }
 
 const statusLabels = {
-  draft: 'Черновик',
+  draft: 'Чернетка',
   starting: 'Запуск',
-  running: 'Выполняется',
-  paused: 'На паузе',
-  completed: 'Завершена',
-  stopped: 'Остановлена',
-  failed: 'Ошибка',
+  running: 'Виконується',
+  paused: 'На паузі',
+  completed: 'Завершено',
+  stopped: 'Зупинено',
+  failed: 'Помилка',
 };
 
 export function StatusBadge({ status }: { status: keyof typeof statusLabels }) {

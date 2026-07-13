@@ -1,39 +1,38 @@
-# Архитектура LocalScout
+# Архітектура LeadRadar
 
-## Контексты расширения
+## Контексти розширення
 
-- **Side Panel** — форма поиска, текущий прогресс и команды управления.
-- **Extension page** — лиды, история, настройки и диагностика.
-- **Service worker** — единственная точка записи задач, маршрутизация сообщений и открытие вкладок.
-- **Content script** — управляет только видимой страницей Google Maps и вызывает `GoogleMapsDomProvider`.
-- **IndexedDB/Dexie** — постоянный источник истины. Zustand содержит только состояние представления.
+- **Side Panel** — форма пошуку, поточний прогрес і команди керування.
+- **Extension page** — ліди, історія, налаштування та діагностика.
+- **Service worker** — єдина точка запису завдань, маршрутизація повідомлень і відкриття вкладок.
+- **Content script** — керує лише видимою сторінкою Google Maps і викликає `GoogleMapsDomProvider`.
+- **IndexedDB/Dexie** — постійне джерело істини. Zustand містить лише стан представлення.
 
-## Поток данных
+## Потік даних
 
-1. UI валидирует форму Zod-схемой и отправляет `JOB_START`.
-2. Worker создаёт задачу, открывает видимую Maps-вкладку и ждёт `CONTENT_READY`.
-3. Content script последовательно обнаруживает reference, открывает карточку и разбирает details panel.
-4. Каждый результат отправляется worker и фиксируется одной транзакцией: reference, lead, счётчики и checkpoint.
-5. UI получает snapshot через типизированный runtime-протокол.
+1. UI валідує форму Zod-схемою й надсилає `JOB_START`.
+2. Worker створює завдання, відкриває видиму Maps-вкладку та очікує `CONTENT_READY`.
+3. Content script послідовно виявляє reference, відкриває картку й розбирає details panel.
+4. Кожен результат надсилається worker і фіксується однією транзакцією: reference, lead, лічильники та checkpoint.
+5. UI отримує snapshot через типізований runtime-протокол.
 
-## Надёжность
+## Надійність
 
-- Сообщения — discriminated unions с Zod-проверкой на каждой границе.
-- Повторная доставка безопасна благодаря ключу `[searchJobId+sourceReference]`.
-- `starting`/`running` при старте worker переводятся в `paused`.
-- Пауза применяется после текущей атомарной карточки; остановка сохраняет последний завершённый reference.
-- Content script не хранит бизнес-данные и не обращается к IndexedDB.
+- Повідомлення — discriminated unions із Zod-перевіркою на кожній межі.
+- Повторна доставка безпечна завдяки ключу `[searchJobId+sourceReference]`.
+- `starting`/`running` під час старту worker переводяться в `paused`.
+- Пауза застосовується після поточної атомарної картки; зупинка зберігає останній завершений reference.
+- Content script не зберігає бізнес-дані й не звертається до IndexedDB.
 
 ## DataProvider
 
-`DataProvider` содержит `detectPage`, `listCardReferences`, `openCard`, `parseCurrentCard` и `scrollFeed`. Методы возвращают `ProviderResult<T>`; исключения DOM преобразуются в `ProviderError` с кодом, сообщением и признаком recoverable.
+`DataProvider` містить `detectPage`, `listCardReferences`, `openCard`, `parseCurrentCard` і `scrollFeed`. Методи повертають `ProviderResult<T>`; винятки DOM перетворюються на `ProviderError` із кодом, повідомленням та ознакою recoverable.
 
-Google Maps adapter использует роли, Maps-ссылки, `data-*`, accessibility-атрибуты и структурные fallback-стратегии. Русский текст не является единственной стратегией.
+Google Maps adapter використовує ролі, Maps-посилання, `data-*`, accessibility-атрибути та структурні fallback-стратегії. Текст певною мовою не є єдиною стратегією.
 
-## Разрешения и CSP
+## Дозволи та CSP
 
-- `sidePanel` для панели Chrome.
-- Host access только к `https://www.google.com/maps/*`.
-- Статический content script; разрешения `scripting`, `downloads` и доступ ко всем сайтам не нужны.
+- `sidePanel` для панелі Chrome.
+- Host access лише до `https://www.google.com/maps/*`.
+- Статичний content script; дозволи `scripting`, `downloads` і доступ до всіх сайтів не потрібні.
 - Extension CSP: `script-src 'self'; object-src 'self'`.
-

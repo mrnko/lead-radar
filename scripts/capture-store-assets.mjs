@@ -18,13 +18,13 @@ try {
   const app = await context.newPage();
   await app.setViewportSize({ width: 1280, height: 800 });
   await app.goto(`chrome-extension://${extensionId}/app.html#/search`);
-  await app.getByRole('heading', { name: 'Новый поиск' }).waitFor();
+  await app.getByRole('heading', { name: 'Новий пошук' }).waitFor();
   await app.screenshot({ path: 'store/assets/screenshot-search.png' });
 
   const sidepanel = await context.newPage();
   await sidepanel.setViewportSize({ width: 400, height: 800 });
   await sidepanel.goto(`chrome-extension://${extensionId}/sidepanel.html`);
-  await sidepanel.getByRole('heading', { name: 'Новый поиск' }).waitFor();
+  await sidepanel.getByRole('heading', { name: 'Новий пошук' }).waitFor();
   await sidepanel.screenshot({ path: 'store/assets/screenshot-sidepanel.png' });
 } finally {
   await context.close();

@@ -1,44 +1,43 @@
-# Модель данных
+# Модель даних
 
 ## SearchJob
 
-Содержит query, city, filters, limit, status, счётчики, timestamps и `lastProcessedReference`. Внутренние поля: `tabId`, `revision` и `failureCode`.
+Містить query, city, filters, limit, status, лічильники, timestamps і `lastProcessedReference`. Внутрішні поля: `tabId`, `revision` та `failureCode`.
 
-Статусы: `draft`, `starting`, `running`, `paused`, `completed`, `stopped`, `failed`.
+Статуси: `draft`, `starting`, `running`, `paused`, `completed`, `stopped`, `failed`.
 
 ## Lead
 
-Сохраняются только карточки, прошедшие фильтры. Поля: `id`, `searchJobId`, `source`, `sourceReference`, `name`, `category`, `rating`, `reviewCount`, `address`, `phone`, `website`, `mapsUrl`, `latitude`, `longitude`, `businessStatus`, `hasWebsite`, `hasPhone`, `matchedFilters`, `duplicateKey`, `collectedAt`.
+Зберігаються лише картки, що пройшли фільтри. Поля: `id`, `searchJobId`, `source`, `sourceReference`, `name`, `category`, `rating`, `reviewCount`, `address`, `phone`, `website`, `mapsUrl`, `latitude`, `longitude`, `businessStatus`, `hasWebsite`, `hasPhone`, `matchedFilters`, `duplicateKey`, `collectedAt`.
 
 `businessStatus`: `open`, `temporarily_closed`, `permanently_closed`, `unknown`.
 
 ## JobReference
 
-Checkpoint каждой обнаруженной карточки: job id, source reference, состояние `discovered|processed|filtered|duplicate|error`, optional error code и timestamp. Compound key предотвращает повторную обработку после reload.
+Checkpoint кожної виявленої картки: job id, source reference, стан `discovered|processed|filtered|duplicate|error`, optional error code і timestamp. Compound key запобігає повторній обробці після reload.
 
-## Дополнительные таблицы
+## Додаткові таблиці
 
-- `presets`: имя и полный снимок формы поиска.
-- `settings`: настройки по ключу, включая диагностический режим.
-- `diagnostics`: последнее состояние парсера для задачи/вкладки.
+- `presets`: назва й повний знімок форми пошуку.
+- `settings`: налаштування за ключем, зокрема діагностичний режим.
+- `diagnostics`: останній стан парсера для завдання/вкладки.
 
-## Дедупликация
+## Дедуплікація
 
-Ключ `v1:<sha256>` строится из первого доступного seed:
+Ключ `v1:<sha256>` будується з першого доступного seed:
 
-1. нормализованный стабильный Google Maps reference;
-2. домен сайта и нормализованный телефон;
-3. нормализованные название и адрес.
+1. нормалізований стабільний Google Maps reference;
+2. домен сайту й нормалізований телефон;
+3. нормалізовані назва та адреса.
 
-Внутри задачи дубликаты не сохраняются. При включённом `excludePreviouslyCollected` проверяются лиды прошлых задач.
+Усередині завдання дублікати не зберігаються. За ввімкненого `excludePreviouslyCollected` перевіряються ліди минулих завдань.
 
-## Счётчики
+## Лічильники
 
-- `foundCount`: уникальные обнаруженные references;
-- `processedCount`: завершённые попытки разбора;
-- `matchedCount`: сохранённые лиды;
-- `duplicateCount`: дубликаты или ранее сохранённые компании;
-- `errorCount`: типизированные ошибки разбора.
+- `foundCount`: унікальні виявлені references;
+- `processedCount`: завершені спроби розбору;
+- `matchedCount`: збережені ліди;
+- `duplicateCount`: дублікати або раніше збережені компанії;
+- `errorCount`: типізовані помилки розбору.
 
-Лимит относится к `matchedCount`.
-
+Ліміт стосується `matchedCount`.

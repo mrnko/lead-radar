@@ -1,5 +1,5 @@
-import { LocalScoutApp } from './App';
+import { LeadRadarApp } from './App';
 
 export function Bootstrap({ surface }: { surface: 'sidepanel' | 'app' }) {
-  return <LocalScoutApp surface={surface} />;
+  return <LeadRadarApp surface={surface} />;
 }

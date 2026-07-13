@@ -12,7 +12,7 @@ import {
   type SearchJob,
 } from '../domain/schemas';
 import { assertTransition, recoveryStatus } from '../domain/stateMachine';
-import type { LocalScoutDatabase } from '../storage/database';
+import type { LeadRadarDatabase } from '../storage/database';
 import type { ChromeAdapter } from './chromeAdapter';
 import type { ContentCommand, ProviderResult, RuntimeRequest } from './protocol';
 
@@ -30,7 +30,7 @@ export function buildGoogleMapsSearchUrl(input: SearchInput): string {
 
 export class JobService {
   constructor(
-    private readonly database: LocalScoutDatabase,
+    private readonly database: LeadRadarDatabase,
     private readonly browser: ChromeAdapter,
   ) {}
 
@@ -403,7 +403,7 @@ export class JobService {
 
   private async requireJob(jobId: string): Promise<SearchJob> {
     const job = await this.database.searchJobs.get(jobId);
-    if (!job) throw new Error(`Задача ${jobId} не найдена`);
+    if (!job) throw new Error(`Завдання ${jobId} не знайдено`);
     return job;
   }
 

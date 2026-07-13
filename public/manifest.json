@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "LocalScout",
-  "description": "Локальный сбор публичных карточек организаций с Google Maps.",
+  "name": "LeadRadar",
+  "description": "Локальний збір публічних карток організацій із Google Maps.",
   "version": "0.1.0",
   "minimum_chrome_version": "114",
   "icons": {
@@ -13,7 +13,7 @@
   "permissions": ["sidePanel"],
   "host_permissions": ["https://www.google.com/maps/*"],
   "action": {
-    "default_title": "Открыть LocalScout",
+    "default_title": "Відкрити LeadRadar",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png"

@@ -54,20 +54,20 @@ export const searchFiltersSchema = z
       filters.ratingMax !== null &&
       filters.ratingMin > filters.ratingMax
     ) {
-      context.addIssue({ code: 'custom', path: ['ratingMax'], message: 'Максимум меньше минимума' });
+      context.addIssue({ code: 'custom', path: ['ratingMax'], message: 'Максимум менший за мінімум' });
     }
     if (
       filters.reviewsMin !== null &&
       filters.reviewsMax !== null &&
       filters.reviewsMin > filters.reviewsMax
     ) {
-      context.addIssue({ code: 'custom', path: ['reviewsMax'], message: 'Максимум меньше минимума' });
+      context.addIssue({ code: 'custom', path: ['reviewsMax'], message: 'Максимум менший за мінімум' });
     }
   });
 
 export const searchInputSchema = z.object({
-  query: z.string().trim().min(1, 'Введите запрос').max(160),
-  city: z.string().trim().min(1, 'Введите город').max(120),
+  query: z.string().trim().min(1, 'Введіть запит').max(160),
+  city: z.string().trim().min(1, 'Введіть місто').max(120),
   limit: z.number().int().min(1).max(500),
   filters: searchFiltersSchema,
 });

@@ -10,7 +10,7 @@ export async function dispatchRuntimeMessage(
   if (!parsed.success) {
     return {
       ok: false,
-      error: { code: 'invalid_message', message: 'Получено некорректное сообщение' },
+      error: { code: 'invalid_message', message: 'Отримано некоректне повідомлення' },
     };
   }
   try {
@@ -20,7 +20,7 @@ export async function dispatchRuntimeMessage(
       ok: false,
       error: {
         code: 'runtime_error',
-        message: error instanceof Error ? error.message : 'Неизвестная ошибка runtime',
+        message: error instanceof Error ? error.message : 'Невідома помилка runtime',
       },
     };
   }

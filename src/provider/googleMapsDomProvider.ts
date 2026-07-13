@@ -127,10 +127,10 @@ export class GoogleMapsDomProvider implements DataProvider {
         ),
       );
     if (!supported) {
-      return this.fail('unsupported_page', 'Открыта неподдерживаемая страница', false);
+      return this.fail('unsupported_page', 'Відкрито непідтримувану сторінку', false);
     }
     if (blocked) {
-      return this.fail('blocked_interaction', 'Google требует действие пользователя', false);
+      return this.fail('blocked_interaction', 'Google вимагає дії користувача', false);
     }
     return { ok: true, value: { currentUrl: url, supported, feedDetected, detailsPanelDetected, blocked } };
   }
@@ -139,7 +139,7 @@ export class GoogleMapsDomProvider implements DataProvider {
     const detection = this.detectPage();
     if (!detection.ok) return detection;
     const feed = this.findFeed();
-    if (!feed) return this.fail('feed_not_found', 'Лента результатов Google Maps не найдена', true);
+    if (!feed) return this.fail('feed_not_found', 'Стрічку результатів Google Maps не знайдено', true);
 
     const anchors = [
       ...feed.querySelectorAll<HTMLAnchorElement>('a[href*="/maps/place/"]'),
@@ -166,7 +166,7 @@ export class GoogleMapsDomProvider implements DataProvider {
       (candidate) => normalizeMapsReference(candidate.href) === reference.sourceReference,
     );
     if (!anchor) {
-      return this.fail('card_not_found', 'Карточка исчезла из виртуальной ленты', true, reference.sourceReference);
+      return this.fail('card_not_found', 'Картка зникла з віртуальної стрічки', true, reference.sourceReference);
     }
     const previousName = elementValue(this.findNameElement());
     anchor.click();
@@ -180,18 +180,18 @@ export class GoogleMapsDomProvider implements DataProvider {
       signal,
     );
     if (signal?.aborted) {
-      return this.fail('stopped', 'Обработка карточки остановлена', true, reference.sourceReference);
+      return this.fail('stopped', 'Обробку картки зупинено', true, reference.sourceReference);
     }
     return changed
       ? { ok: true, value: undefined }
-      : this.fail('details_timeout', 'Панель организации не открылась вовремя', true, reference.sourceReference);
+      : this.fail('details_timeout', 'Панель організації не відкрилася вчасно', true, reference.sourceReference);
   }
 
   async parseCurrentCard(reference: CardReference): Promise<ProviderResult<ParsedBusiness>> {
     try {
       const name = elementValue(this.findNameElement());
       if (!name) {
-        return this.fail('field_parse_error', 'Не удалось определить название организации', true, reference.sourceReference);
+        return this.fail('field_parse_error', 'Не вдалося визначити назву організації', true, reference.sourceReference);
       }
       const category = elementValue(
         firstElement(this.document, [
@@ -272,7 +272,7 @@ export class GoogleMapsDomProvider implements DataProvider {
     } catch (error) {
       return this.fail(
         'field_parse_error',
-        error instanceof Error ? error.message : 'Неизвестная ошибка полей',
+        error instanceof Error ? error.message : 'Невідома помилка полів',
         true,
         reference.sourceReference,
       );
@@ -281,7 +281,7 @@ export class GoogleMapsDomProvider implements DataProvider {
 
   scrollFeed(): ProviderResult<boolean> {
     const feed = this.findFeed();
-    if (!feed) return this.fail('feed_not_found', 'Лента результатов Google Maps не найдена', true);
+    if (!feed) return this.fail('feed_not_found', 'Стрічку результатів Google Maps не знайдено', true);
     if (feed instanceof HTMLElement) {
       feed.scrollTop = feed.scrollHeight;
       feed.dispatchEvent(new Event('scroll', { bubbles: true }));

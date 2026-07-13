@@ -4,7 +4,7 @@ import { defaultFilters, type ParsedBusiness, type SearchJob } from '../../src/d
 import type { BrowserTab, ChromeAdapter } from '../../src/runtime/chromeAdapter';
 import { JobService } from '../../src/runtime/jobService';
 import type { ContentCommand } from '../../src/runtime/protocol';
-import { LocalScoutDatabase } from '../../src/storage/database';
+import { LeadRadarDatabase } from '../../src/storage/database';
 
 class FakeChromeAdapter implements ChromeAdapter {
   tabs = new Map<number, BrowserTab>();
@@ -31,14 +31,14 @@ class FakeChromeAdapter implements ChromeAdapter {
   }
 }
 
-const databases: LocalScoutDatabase[] = [];
+const databases: LeadRadarDatabase[] = [];
 afterEach(async () => {
   await Promise.all(databases.map((database) => database.delete()));
   databases.length = 0;
 });
 
 function createService() {
-  const database = new LocalScoutDatabase(`job-service-${crypto.randomUUID()}`);
+  const database = new LeadRadarDatabase(`job-service-${crypto.randomUUID()}`);
   databases.push(database);
   const browser = new FakeChromeAdapter();
   return { database, browser, service: new JobService(database, browser) };

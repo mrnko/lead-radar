@@ -16,7 +16,7 @@ export function canTransition(from: JobStatus, to: JobStatus): boolean {
 
 export function assertTransition(from: JobStatus, to: JobStatus): void {
   if (!canTransition(from, to)) {
-    throw new Error(`Недопустимый переход задачи: ${from} -> ${to}`);
+    throw new Error(`Неприпустимий перехід завдання: ${from} -> ${to}`);
   }
 }
 
