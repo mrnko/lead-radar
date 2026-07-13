@@ -57,6 +57,7 @@ export const runtimeRequestSchema = z.discriminatedUnion('type', [
     result: providerResultSchema,
   }),
   z.object({ type: z.literal('CONTENT_COMPLETE'), jobId: z.string() }),
+  z.object({ type: z.literal('CONTENT_FAILURE'), jobId: z.string(), error: providerErrorSchema }),
   z.object({
     type: z.literal('CONTENT_DIAGNOSTICS'),
     snapshot: diagnosticSnapshotSchema.omit({ id: true, tabId: true, updatedAt: true }),

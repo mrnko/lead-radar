@@ -267,6 +267,18 @@ export class JobService {
     return this.transition(jobId, 'completed', { finishedAt: now() });
   }
 
+  async providerFailure(jobId: string, error: { code: string; message: string }): Promise<SearchJob> {
+    const job = await this.requireJob(jobId);
+    if (job.status !== 'running' && job.status !== 'starting') return job;
+    await this.database.searchJobs.update(jobId, {
+      status: 'paused',
+      errorCount: job.errorCount + 1,
+      failureCode: error.code,
+      revision: job.revision + 1,
+    });
+    return this.requireJob(jobId);
+  }
+
   async saveDiagnostics(
     snapshot: Omit<DiagnosticSnapshot, 'id' | 'tabId' | 'updatedAt'>,
     tabId: number | null,
@@ -341,6 +353,8 @@ export class JobService {
         return this.processResult(request.jobId, request.sourceReference, request.result);
       case 'CONTENT_COMPLETE':
         return this.complete(request.jobId);
+      case 'CONTENT_FAILURE':
+        return this.providerFailure(request.jobId, request.error);
       case 'CONTENT_DIAGNOSTICS':
         return this.saveDiagnostics(request.snapshot, senderTabId);
     }
