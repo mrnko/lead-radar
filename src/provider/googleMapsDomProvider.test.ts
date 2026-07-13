@@ -84,4 +84,52 @@ describe('GoogleMapsDomProvider', () => {
     });
     expect(result.ok && result.value.businessStatus).toBe('temporarily_closed');
   });
+
+  it('falls back to a search result card when the details panel does not open', async () => {
+    document.body.innerHTML = `
+      <main role="main">
+        <div role="feed">
+          <h1>Результати</h1>
+          <article role="article">
+            <a aria-label="Клініка Дельта" href="https://www.google.com/maps/place/Delta/data=!4m6!3m5!1sdelta!8m2!3d50.45!4d30.52">Клініка Дельта</a>
+            <div><span role="img" aria-label="4,8 зірки">4,8</span><span>(42)</span></div>
+            <div><span>Стоматологічна клініка</span><span>·</span><span>Хрещатик, 1</span></div>
+            <div><span>Відчинено</span><span>·</span><span>+38 050 123 45 67</span></div>
+            <a href="https://delta.example/">Сайт</a>
+          </article>
+        </div>
+      </main>`;
+    document.querySelector('a[href*="/maps/place/"]')?.addEventListener('click', (event) => event.preventDefault());
+    const provider = new GoogleMapsDomProvider(
+      document,
+      () => 'https://www.google.com/maps/search/dentists',
+      5,
+    );
+    const references = provider.listCardReferences();
+    expect(references.ok && references.value).toHaveLength(1);
+    const reference = references.ok ? references.value[0] : null;
+    expect(reference).not.toBeNull();
+    if (!reference) return;
+
+    const opened = await provider.openCard(reference);
+    const result = await provider.parseCurrentCard(reference);
+
+    expect(opened.ok).toBe(true);
+    expect(result.ok && result.value).toMatchObject({
+      name: 'Клініка Дельта',
+      category: 'Стоматологічна клініка',
+      rating: 4.8,
+      reviewCount: 42,
+      address: 'Хрещатик, 1',
+      phone: '+380501234567',
+      website: 'https://delta.example',
+      latitude: 50.45,
+      longitude: 30.52,
+    });
+    expect(provider.getDiagnostics()).toMatchObject({
+      detailsPanelDetected: false,
+      parserVersion: 'gmaps-dom-v2',
+      lastError: null,
+    });
+  });
 });

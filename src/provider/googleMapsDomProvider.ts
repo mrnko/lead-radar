@@ -38,6 +38,7 @@ const LABEL_PREFIXES = [
   'сайт',
   'вебсайт',
 ];
+const HOURS_OR_AVAILABILITY = /^(?:open|closed|opens|closes|temporarily|permanently|відкрито|відчинено|зачинено|закрито|відкриється|зачиниться|открыто|закрыто|откроется|закроется)\b/iu;
 
 function providerError(
   code: ProviderErrorCode,
@@ -74,6 +75,36 @@ function coordinatesFromUrl(url: string): { latitude: number | null; longitude: 
     : { latitude: null, longitude: null };
 }
 
+function cardLeafTexts(root: Element): string[] {
+  const values: string[] = [];
+  for (const element of root.querySelectorAll('span, div')) {
+    if (element.children.length > 0 || element.closest('button, a, [role="img"]')) continue;
+    const value = normalizeWhitespace(element.textContent ?? '').replace(/^·\s*/u, '');
+    if (!value || value === '·' || values.includes(value)) continue;
+    values.push(value);
+  }
+  return values;
+}
+
+function phoneFromCard(root: Element): string | null {
+  for (const value of cardLeafTexts(root)) {
+    if (!/^\+?[\d\s().-]{5,}$/u.test(value)) continue;
+    const phone = normalizePhone(value);
+    if (phone) return phone;
+  }
+  return null;
+}
+
+function reviewCountFromCard(root: Element): number | null {
+  for (const element of root.querySelectorAll('span, div')) {
+    const value = normalizeWhitespace(element.textContent ?? '');
+    if (!/^\([\d\s.,]+\)$/u.test(value)) continue;
+    const parsed = parseLocalizedNumber(value);
+    if (parsed !== null) return Math.max(0, Math.trunc(parsed));
+  }
+  return null;
+}
+
 function waitFor(
   document: Document,
   predicate: () => boolean,
@@ -103,10 +134,12 @@ function waitFor(
 
 export class GoogleMapsDomProvider implements DataProvider {
   readonly source = 'google_maps' as const;
-  readonly parserVersion = 'gmaps-dom-v1';
+  readonly parserVersion = 'gmaps-dom-v2';
   private lastSuccessfulParse: string | null = null;
   private lastError: ProviderDiagnostics['lastError'] = null;
   private unknownCardCount = 0;
+  private activeCardRoot: Element | null = null;
+  private activeSourceReference: string | null = null;
 
   constructor(
     private readonly document: Document = window.document,
@@ -118,7 +151,7 @@ export class GoogleMapsDomProvider implements DataProvider {
     const url = this.currentUrl();
     const supported = /^https:\/\/www\.google\.com\/maps(?:\/|$)/u.test(url);
     const feedDetected = this.findFeed() !== null;
-    const detailsPanelDetected = this.findNameElement() !== null;
+    const detailsPanelDetected = this.findDetailsNameElement() !== null;
     const blocked =
       /\/sorry(?:\/|\?)/iu.test(url) ||
       Boolean(
@@ -162,46 +195,64 @@ export class GoogleMapsDomProvider implements DataProvider {
   }
 
   async openCard(reference: CardReference, signal?: AbortSignal): Promise<ProviderResult<void>> {
-    const anchor = [...this.document.querySelectorAll<HTMLAnchorElement>('a[href*="/maps/place/"]')].find(
+    const anchor = [...(this.findFeed()?.querySelectorAll<HTMLAnchorElement>('a[href*="/maps/place/"]') ?? [])].find(
       (candidate) => normalizeMapsReference(candidate.href) === reference.sourceReference,
     );
     if (!anchor) {
       return this.fail('card_not_found', 'Картка зникла з віртуальної стрічки', true, reference.sourceReference);
     }
-    const previousName = elementValue(this.findNameElement());
+    this.activeCardRoot = anchor.closest('[role="article"]') ?? anchor.parentElement;
+    this.activeSourceReference = reference.sourceReference;
+    const expectedName = elementValue(anchor);
+    const previousName = elementValue(this.findDetailsNameElement());
     anchor.click();
     const changed = await waitFor(
       this.document,
       () => {
-        const name = elementValue(this.findNameElement());
-        return Boolean(name && (name !== previousName || this.currentUrl().includes('/maps/place/')));
+        const name = elementValue(this.findDetailsNameElement());
+        if (!name) return false;
+        const matchesCard = !expectedName || normalizeText(name) === normalizeText(expectedName);
+        return matchesCard && (name !== previousName || this.currentUrl().includes('/maps/place/'));
       },
-      this.detailsTimeoutMs,
+      this.activeCardRoot ? Math.min(this.detailsTimeoutMs, 2_000) : this.detailsTimeoutMs,
       signal,
     );
     if (signal?.aborted) {
       return this.fail('stopped', 'Обробку картки зупинено', true, reference.sourceReference);
     }
-    return changed
+    return changed || this.activeCardRoot
       ? { ok: true, value: undefined }
       : this.fail('details_timeout', 'Панель організації не відкрилася вчасно', true, reference.sourceReference);
   }
 
   async parseCurrentCard(reference: CardReference): Promise<ProviderResult<ParsedBusiness>> {
     try {
-      const name = elementValue(this.findNameElement());
+      const cardRoot = this.activeSourceReference === reference.sourceReference
+        ? this.activeCardRoot
+        : this.findCardRoot(reference);
+      const cardName = elementValue(cardRoot?.querySelector('a[href*="/maps/place/"]') ?? null);
+      const detailsNameElement = this.findDetailsNameElement();
+      const detailsName = elementValue(detailsNameElement);
+      const detailsMatch = !this.activeCardRoot || !cardName || (
+        detailsName !== null && normalizeText(detailsName) === normalizeText(cardName)
+      );
+      const detailsRoot = detailsMatch && detailsNameElement
+        ? detailsNameElement.closest('[role="main"]') ?? detailsNameElement.parentElement
+        : null;
+      const root: ParentNode = detailsRoot ?? cardRoot ?? this.document;
+      const name = detailsRoot ? detailsName : cardName;
       if (!name) {
         return this.fail('field_parse_error', 'Не вдалося визначити назву організації', true, reference.sourceReference);
       }
-      const category = elementValue(
-        firstElement(this.document, [
+      let category = elementValue(
+        firstElement(root, [
           '[data-item-id="category"]',
           'button[jsaction*="category" i]',
           '[data-business-category]',
         ]),
       );
-      const address = elementValue(
-        firstElement(this.document, [
+      let address = elementValue(
+        firstElement(root, [
           '[data-item-id="address"]',
           '[data-item-id*="address" i]',
           'button[aria-label*="address" i]',
@@ -210,7 +261,7 @@ export class GoogleMapsDomProvider implements DataProvider {
         ]),
       );
       const phoneRaw = elementValue(
-        firstElement(this.document, [
+        firstElement(root, [
           'a[href^="tel:"]',
           '[data-item-id^="phone"]',
           '[data-item-id*="phone" i]',
@@ -218,15 +269,16 @@ export class GoogleMapsDomProvider implements DataProvider {
           'button[aria-label*="телефон" i]',
         ]),
       );
-      const websiteElement = firstElement(this.document, [
+      const websiteElement = firstElement(root, [
         'a[data-item-id="authority"]',
         'a[data-item-id*="authority" i]',
         'a[aria-label*="website" i]',
         'a[aria-label*="сайт" i]',
+        'a[href^="http"]:not([href*="/maps/place/"])',
       ]) as HTMLAnchorElement | null;
       const website = normalizeUrl(websiteElement?.href ?? elementValue(websiteElement));
-      const phone = normalizePhone(phoneRaw);
-      const ratingElement = firstElement(this.document, [
+      const phone = normalizePhone(phoneRaw) ?? (cardRoot ? phoneFromCard(cardRoot) : null);
+      const ratingElement = firstElement(root, [
         '[role="img"][aria-label*="star" i]',
         '[role="img"][aria-label*="зір" i]',
         '[role="img"][aria-label*="звезд" i]',
@@ -235,7 +287,7 @@ export class GoogleMapsDomProvider implements DataProvider {
       const rating = parseLocalizedNumber(
         ratingElement?.getAttribute('data-rating') ?? elementValue(ratingElement),
       );
-      const reviewElement = firstElement(this.document, [
+      const reviewElement = firstElement(root, [
         'button[jsaction*="review" i]',
         'button[aria-label*="review" i]',
         'button[aria-label*="відгу" i]',
@@ -244,12 +296,22 @@ export class GoogleMapsDomProvider implements DataProvider {
       ]);
       const reviewCountRaw = parseLocalizedNumber(
         reviewElement?.getAttribute('data-review-count') ?? elementValue(reviewElement),
-      );
-      const mapsUrl = this.currentUrl().includes('/maps/place/')
+      ) ?? (cardRoot ? reviewCountFromCard(cardRoot) : null);
+      if (cardRoot && (!category || !address)) {
+        const candidates = cardLeafTexts(cardRoot).filter((value) => {
+          if (normalizeText(value) === normalizeText(name)) return false;
+          if (HOURS_OR_AVAILABILITY.test(value)) return false;
+          if (/^[\d\s.,()+-]+$/u.test(value)) return false;
+          return true;
+        });
+        category ??= candidates[0] ?? null;
+        address ??= candidates[1] ?? null;
+      }
+      const mapsUrl = detailsRoot && this.currentUrl().includes('/maps/place/')
         ? this.currentUrl()
         : new URL(reference.mapsUrl, 'https://www.google.com').toString();
       const coordinates = coordinatesFromUrl(mapsUrl);
-      const businessStatus = this.readBusinessStatus();
+      const businessStatus = this.readBusinessStatus(root);
       const value: ParsedBusiness = {
         source: 'google_maps',
         sourceReference: reference.sourceReference,
@@ -293,7 +355,7 @@ export class GoogleMapsDomProvider implements DataProvider {
     return {
       currentUrl: this.currentUrl(),
       feedDetected: this.findFeed() !== null,
-      detailsPanelDetected: this.findNameElement() !== null,
+      detailsPanelDetected: this.findDetailsNameElement() !== null,
       parserVersion: this.parserVersion,
       lastSuccessfulParse: this.lastSuccessfulParse,
       lastError: this.lastError,
@@ -307,12 +369,20 @@ export class GoogleMapsDomProvider implements DataProvider {
     return this.document.querySelector('a[href*="/maps/place/"]')?.closest('[role="main"]') ?? null;
   }
 
-  private findNameElement(): Element | null {
-    return firstElement(this.document, ['[role="main"] h1', 'h1', '[aria-level="1"]']);
+  private findCardRoot(reference: CardReference): Element | null {
+    const anchor = [...(this.findFeed()?.querySelectorAll<HTMLAnchorElement>('a[href*="/maps/place/"]') ?? [])].find(
+      (candidate) => normalizeMapsReference(candidate.href) === reference.sourceReference,
+    );
+    return anchor?.closest('[role="article"]') ?? anchor?.parentElement ?? null;
   }
 
-  private readBusinessStatus(): ParsedBusiness['businessStatus'] {
-    const machineValue = firstElement(this.document, ['[data-business-status]', '[data-status]']);
+  private findDetailsNameElement(): Element | null {
+    const candidates = this.document.querySelectorAll('[role="main"] h1, h1, [aria-level="1"]');
+    return [...candidates].find((element) => !element.closest('[role="feed"]')) ?? null;
+  }
+
+  private readBusinessStatus(root: ParentNode): ParsedBusiness['businessStatus'] {
+    const machineValue = firstElement(root, ['[data-business-status]', '[data-status]']);
     const rawMachine = normalizeText(
       machineValue?.getAttribute('data-business-status') ??
         machineValue?.getAttribute('data-status') ??
@@ -320,7 +390,7 @@ export class GoogleMapsDomProvider implements DataProvider {
     );
     const candidates = rawMachine
       ? [rawMachine]
-      : [...this.document.querySelectorAll('[role="main"] span, [role="main"] div')]
+      : [...root.querySelectorAll('span, div')]
           .map((element) => normalizeText(element.textContent ?? ''))
           .filter((value) => value.length > 0 && value.length < 80);
     if (['permanently_closed', 'closed_permanently'].includes(rawMachine)) {
