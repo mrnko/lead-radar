@@ -28,7 +28,7 @@ const pageTitles: Record<Route, string> = {
 function extensionVersion(): string {
   return typeof chrome !== 'undefined' && chrome.runtime?.getManifest
     ? chrome.runtime.getManifest().version
-    : '0.3.0';
+    : '0.3.1';
 }
 
 function currentRoute(): Route {

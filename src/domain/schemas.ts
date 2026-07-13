@@ -204,6 +204,6 @@ export const defaultFilters: SearchFilters = {
 export const defaultSearchInput: SearchInput = {
   query: '',
   city: '',
-  limit: 25,
+  limit: 50,
   filters: defaultFilters,
 };

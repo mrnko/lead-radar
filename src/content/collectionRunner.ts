@@ -17,6 +17,25 @@ function wait(milliseconds: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+export const collectionPacing = {
+  successfulCardDelayMs: 450,
+  scrollDelayMs: 900,
+  feedRetryDelayMs: 500,
+  diagnosticBatchSize: 5,
+  errorBaseDelayMs: 1_200,
+  errorStepDelayMs: 400,
+  errorMaxDelayMs: 3_000,
+} as const;
+
+export function nextCardDelay(resultOk: boolean, consecutiveErrors: number): number {
+  if (resultOk) return collectionPacing.successfulCardDelayMs;
+  return Math.min(
+    collectionPacing.errorMaxDelayMs,
+    collectionPacing.errorBaseDelayMs +
+      Math.max(0, consecutiveErrors - 1) * collectionPacing.errorStepDelayMs,
+  );
+}
+
 export class CollectionRunner {
   private activeJobId: string | null = null;
   private controller: AbortController | null = null;
@@ -47,6 +66,8 @@ export class CollectionRunner {
     const processed = new Set(command.processedReferences);
     let noGrowthCycles = 0;
     let feedWaitAttempts = 0;
+    let consecutiveErrors = 0;
+    let cardsSinceDiagnostics = 0;
     const detection = this.provider.detectPage();
     if (!detection.ok) {
       await this.reportFailure(command.jobId, detection.error);
@@ -58,7 +79,7 @@ export class CollectionRunner {
       if (!listed.ok) {
         if (listed.error.code === 'feed_not_found' && feedWaitAttempts < 20) {
           feedWaitAttempts += 1;
-          await wait(500, signal);
+          await wait(collectionPacing.feedRetryDelayMs, signal);
           continue;
         }
         await this.reportFailure(command.jobId, listed.error);
@@ -69,6 +90,7 @@ export class CollectionRunner {
       if (pending.length === 0) {
         noGrowthCycles += 1;
         if (noGrowthCycles >= 3) {
+          await this.reportDiagnostics(command.jobId);
           await sendRuntime<SearchJob>({ type: 'CONTENT_COMPLETE', jobId: command.jobId });
           this.activeJobId = null;
           return;
@@ -78,7 +100,7 @@ export class CollectionRunner {
           await this.reportFailure(command.jobId, scroll.error);
           return;
         }
-        await wait(1_500, signal);
+        await wait(collectionPacing.scrollDelayMs, signal);
         continue;
       }
 
@@ -105,12 +127,21 @@ export class CollectionRunner {
           result,
         });
         processed.add(reference.sourceReference);
-        await this.reportDiagnostics(command.jobId);
+        consecutiveErrors = result.ok ? 0 : consecutiveErrors + 1;
+        cardsSinceDiagnostics += 1;
+        if (
+          !result.ok ||
+          cardsSinceDiagnostics >= collectionPacing.diagnosticBatchSize ||
+          job.status !== 'running'
+        ) {
+          await this.reportDiagnostics(command.jobId);
+          cardsSinceDiagnostics = 0;
+        }
         if (job.status !== 'running') {
           this.activeJobId = null;
           return;
         }
-        await wait(1_200, signal);
+        await wait(nextCardDelay(result.ok, consecutiveErrors), signal);
       }
 
       const scroll = this.provider.scrollFeed();
@@ -118,7 +149,7 @@ export class CollectionRunner {
         await this.reportFailure(command.jobId, scroll.error);
         return;
       }
-      await wait(1_500, signal);
+      await wait(collectionPacing.scrollDelayMs, signal);
     }
   }
 

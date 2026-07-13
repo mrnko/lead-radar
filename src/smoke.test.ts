@@ -8,6 +8,6 @@ describe('LeadRadar scaffold', () => {
   });
 
   it('uses a practical default search limit', () => {
-    expect(defaultSearchInput.limit).toBe(25);
+    expect(defaultSearchInput.limit).toBe(50);
   });
 });

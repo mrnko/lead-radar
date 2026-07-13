@@ -35,6 +35,7 @@ test('loads both extension surfaces', async () => {
   await page.goto(`chrome-extension://${extensionId}/app.html#/search`);
   await expect(page.getByRole('heading', { name: 'Новий пошук' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ліди' })).toBeVisible();
+  await expect(page.getByLabel('Ліміт')).toHaveValue('50');
 
   const sidepanel = await context.newPage();
   await sidepanel.goto(`chrome-extension://${extensionId}/sidepanel.html`);
@@ -66,10 +67,10 @@ test('offers search and city autocomplete and opens release notes', async () => 
   await page.getByRole('option', { name: 'Київ', exact: true }).click();
   await expect(page.getByLabel('Місто')).toHaveValue('Київ');
 
-  await expect(page.getByText('Версія 0.3.0')).toBeVisible();
+  await expect(page.getByText('Версія 0.3.1')).toBeVisible();
   await page.getByRole('link', { name: 'Що нового' }).click();
   await expect(page.getByRole('heading', { name: 'Що нового' })).toBeVisible();
-  await expect(page.getByText('Керування даними та live-стан пошуку')).toBeVisible();
+  await expect(page.getByText('Швидший стабільний збір')).toBeVisible();
   await page.close();
 });
 
