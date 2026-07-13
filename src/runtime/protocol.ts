@@ -40,6 +40,8 @@ export const runtimeRequestSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('JOB_GET_ACTIVE') }),
   z.object({ type: z.literal('JOB_LIST') }),
   z.object({ type: z.literal('LEAD_LIST'), searchJobId: z.string().nullable().optional() }),
+  z.object({ type: z.literal('LEADS_CLEAR') }),
+  z.object({ type: z.literal('HISTORY_CLEAR') }),
   z.object({ type: z.literal('PRESET_LIST') }),
   z.object({ type: z.literal('PRESET_SAVE'), preset: presetSchema }),
   z.object({ type: z.literal('PRESET_DELETE'), presetId: z.string() }),

@@ -334,6 +334,11 @@ export class JobService {
         return request.searchJobId
           ? this.database.leads.where('searchJobId').equals(request.searchJobId).toArray()
           : this.database.leads.orderBy('collectedAt').reverse().toArray();
+      case 'LEADS_CLEAR':
+        await this.database.leads.clear();
+        return true;
+      case 'HISTORY_CLEAR':
+        return this.clearHistory();
       case 'PRESET_LIST':
         return this.database.presets.orderBy('updatedAt').reverse().toArray();
       case 'PRESET_SAVE': {
@@ -441,6 +446,24 @@ export class JobService {
     await this.database.transaction('rw', this.database.tables, async () => {
       await Promise.all(this.database.tables.map((table) => table.clear()));
     });
+    return true;
+  }
+
+  private async clearHistory(): Promise<boolean> {
+    if (await this.getActiveJob()) {
+      throw new Error('Спочатку зупиніть поточне завдання пошуку');
+    }
+    await this.database.transaction(
+      'rw',
+      [this.database.searchJobs, this.database.jobReferences, this.database.diagnostics],
+      async () => {
+        await Promise.all([
+          this.database.searchJobs.clear(),
+          this.database.jobReferences.clear(),
+          this.database.diagnostics.clear(),
+        ]);
+      },
+    );
     return true;
   }
 }

@@ -133,4 +133,34 @@ describe('JobService', () => {
     expect(await service.recoverActiveJobs()).toBe(1);
     expect((await database.searchJobs.get(activeJob.id))?.status).toBe('paused');
   });
+
+  it('clears leads and completed search history independently', async () => {
+    const { database, service } = createService();
+    const job = await service.start({
+      query: 'clinic',
+      city: 'Kyiv',
+      limit: 1,
+      filters: { ...defaultFilters, excludePreviouslyCollected: false },
+    });
+    await service.contentReady(job.tabId as number, 'https://www.google.com/maps/search/clinic');
+    await service.registerReferences(job.id, ['/maps/place/one']);
+    await service.processResult(job.id, '/maps/place/one', { ok: true, value: parsedBusiness });
+
+    await service.handle({ type: 'LEADS_CLEAR' }, null);
+    expect(await database.leads.count()).toBe(0);
+    expect(await database.searchJobs.count()).toBe(1);
+
+    await service.handle({ type: 'HISTORY_CLEAR' }, null);
+    expect(await database.searchJobs.count()).toBe(0);
+    expect(await database.jobReferences.count()).toBe(0);
+  });
+
+  it('does not clear history while a search is active', async () => {
+    const { database, service } = createService();
+    await service.start({ query: 'cafe', city: 'Lviv', limit: 5, filters: defaultFilters });
+    await expect(service.handle({ type: 'HISTORY_CLEAR' }, null)).rejects.toThrow(
+      'Спочатку зупиніть поточне завдання пошуку',
+    );
+    expect(await database.searchJobs.count()).toBe(1);
+  });
 });

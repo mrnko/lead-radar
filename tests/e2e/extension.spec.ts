@@ -66,10 +66,10 @@ test('offers search and city autocomplete and opens release notes', async () => 
   await page.getByRole('option', { name: 'Київ', exact: true }).click();
   await expect(page.getByLabel('Місто')).toHaveValue('Київ');
 
-  await expect(page.getByText('Версія 0.2.0')).toBeVisible();
+  await expect(page.getByText('Версія 0.3.0')).toBeVisible();
   await page.getByRole('link', { name: 'Що нового' }).click();
   await expect(page.getByRole('heading', { name: 'Що нового' })).toBeVisible();
-  await expect(page.getByText('Зручніший старт пошуку')).toBeVisible();
+  await expect(page.getByText('Керування даними та live-стан пошуку')).toBeVisible();
   await page.close();
 });
 
@@ -82,6 +82,11 @@ test('starts, pauses, resumes and stops a job through MV3 messaging', async () =
   await page.getByRole('button', { name: 'Почати збір' }).click();
 
   await expect(page.getByText('Поточне завдання')).toBeVisible();
+  await page.getByRole('link', { name: 'Ліди' }).click();
+  await expect(page.getByLabel('Стан поточного пошуку')).toBeVisible();
+  await page.getByRole('button', { name: 'Закрити віджет' }).click();
+  await expect(page.getByLabel('Стан поточного пошуку')).toBeHidden();
+  await page.getByRole('link', { name: 'Новий пошук' }).click();
   await page.getByRole('button', { name: 'Пауза' }).click();
   await expect(page.getByRole('button', { name: 'Продовжити' })).toBeVisible();
   await page.getByRole('button', { name: 'Продовжити' }).click();

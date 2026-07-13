@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { Button, Logo } from './components';
+import { ActiveJobWidget } from './ActiveJobWidget';
 import { ChangelogPage, DiagnosticsPage, HistoryPage, LeadsPage, SettingsPage } from './pages';
 import { SearchPage } from './SearchPage';
 import { useAppStore } from './store';
@@ -27,7 +28,7 @@ const pageTitles: Record<Route, string> = {
 function extensionVersion(): string {
   return typeof chrome !== 'undefined' && chrome.runtime?.getManifest
     ? chrome.runtime.getManifest().version
-    : '0.2.0';
+    : '0.3.0';
 }
 
 function currentRoute(): Route {
@@ -86,7 +87,8 @@ function AppFooter({ compact = false }: { compact?: boolean }) {
 
 function FullApp() {
   const [route, setRoute] = useState<Route>(currentRoute);
-  const { settings, loading, error } = useAppStore();
+  const [closedWidgetJobId, setClosedWidgetJobId] = useState<string | null>(null);
+  const { settings, loading, error, activeJob } = useAppStore();
   const diagnosticMode =
     settings.find((setting) => setting.key === 'diagnosticMode')?.value === true;
 
@@ -142,6 +144,12 @@ function FullApp() {
         </div>
         <AppFooter />
       </main>
+      {route !== '/search' &&
+        activeJob &&
+        ['starting', 'running'].includes(activeJob.status) &&
+        closedWidgetJobId !== activeJob.id && (
+          <ActiveJobWidget job={activeJob} onClose={() => setClosedWidgetJobId(activeJob.id)} />
+        )}
     </div>
   );
 }

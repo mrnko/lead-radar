@@ -26,8 +26,14 @@ function downloadCsv(leads: Lead[]): void {
 }
 
 export function LeadsPage() {
-  const leads = useAppStore((state) => state.leads);
+  const { leads, clearLeads } = useAppStore();
   const [query, setQuery] = useState('');
+  const confirmClear = async () => {
+    if (window.confirm('Видалити весь список лідів? Цю дію неможливо скасувати.')) {
+      await clearLeads();
+      setQuery('');
+    }
+  };
   const filtered = useMemo(() => {
     const needle = normalizeText(query);
     if (!needle) return leads;
@@ -50,9 +56,14 @@ export function LeadsPage() {
           <h1 className="mt-1 text-3xl font-semibold tracking-tight">Ліди</h1>
           <p className="mt-1 text-sm text-slate-500">Компанії, що пройшли фільтри пошуку.</p>
         </div>
-        <Button disabled={leads.length === 0} onClick={() => downloadCsv(filtered)}>
-          Експортувати CSV
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={leads.length === 0} onClick={() => downloadCsv(filtered)}>
+            Експортувати CSV
+          </Button>
+          <Button tone="danger" disabled={leads.length === 0} onClick={() => void confirmClear()}>
+            Очистити список
+          </Button>
+        </div>
       </div>
       <Card className="overflow-hidden">
         <div className="border-b border-slate-100 p-4">
@@ -144,15 +155,32 @@ export function LeadsPage() {
 }
 
 export function HistoryPage() {
-  const jobs = useAppStore((state) => state.jobs);
+  const { jobs, activeJob, clearHistory } = useAppStore();
+  const confirmClear = async () => {
+    if (window.confirm('Видалити всю історію пошуку? Збережені ліди залишаться.')) {
+      await clearHistory();
+    }
+  };
   return (
     <div className="grid gap-5">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">Завдання</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Історія</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Усі локально збережені пошуки та їхні результати.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">
+            Завдання
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Історія</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Усі локально збережені пошуки та їхні результати.
+          </p>
+        </div>
+        <Button
+          tone="danger"
+          disabled={jobs.length === 0 || activeJob !== null}
+          title={activeJob ? 'Спочатку зупиніть поточне завдання' : undefined}
+          onClick={() => void confirmClear()}
+        >
+          Очистити історію
+        </Button>
       </div>
       <Card className="overflow-hidden">
         {jobs.length === 0 ? (

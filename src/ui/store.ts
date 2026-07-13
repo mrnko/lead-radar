@@ -26,6 +26,8 @@ interface AppStore {
   stop(jobId: string): Promise<void>;
   savePreset(preset: Preset): Promise<void>;
   deletePreset(presetId: string): Promise<void>;
+  clearLeads(): Promise<void>;
+  clearHistory(): Promise<void>;
   setSetting(setting: SettingRecord): Promise<void>;
   clearData(): Promise<void>;
   openApp(route?: string): Promise<void>;
@@ -97,6 +99,16 @@ export const useAppStore = create<AppStore>((set, get) => ({
 
   async deletePreset(presetId) {
     await sendRuntime<boolean>({ type: 'PRESET_DELETE', presetId });
+    await get().refresh();
+  },
+
+  async clearLeads() {
+    await sendRuntime<boolean>({ type: 'LEADS_CLEAR' });
+    await get().refresh();
+  },
+
+  async clearHistory() {
+    await sendRuntime<boolean>({ type: 'HISTORY_CLEAR' });
     await get().refresh();
   },
 
