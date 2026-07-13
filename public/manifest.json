@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "LocalScout",
+  "description": "Локальный сбор публичных карточек организаций с Google Maps.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "114",
+  "permissions": ["sidePanel"],
+  "host_permissions": ["https://www.google.com/maps/*"],
+  "action": {
+    "default_title": "Открыть LocalScout"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "assets/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.google.com/maps/*"],
+      "js": ["assets/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
