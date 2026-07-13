@@ -6,7 +6,7 @@
 - [x] Этап 4: Google Maps DOM provider
 - [x] Этап 5: интерфейс и пользовательские функции
 - [x] Этап 6: MVP-проверка и E2E
-- [ ] Этап 7: Chrome Web Store package
+- [x] Этап 7: Chrome Web Store package
 
 ## Журнал проверок
 
@@ -18,3 +18,4 @@
 - Этап 4: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; EN/UK/RU fixtures ✓.
 - Этап 5: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; визуальная проверка desktop/400px ✓.
 - Этап 6: typecheck ✓, lint ✓, unit/integration 32/32 ✓, Playwright 2/2 ✓, MV3 build audit ✓.
+- Этап 7: typecheck ✓, lint ✓, unit/integration 32/32 ✓, Playwright 2/2 ✓, icons/screenshots/ZIP ✓, remote code/eval audit ✓.

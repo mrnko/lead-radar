@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/bundle-content.mjs && node scripts/audit-build.mjs",
+    "build": "node scripts/generate-icons.mjs && vite build && node scripts/bundle-content.mjs && node scripts/audit-build.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -16,6 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "npm run build && cross-env PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright playwright test",
+    "assets:store": "npm run build && cross-env PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright node scripts/capture-store-assets.mjs",
+    "package:store": "npm run build && node scripts/package-store.mjs",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
@@ -24,7 +26,7 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-hook-form": "^7.81.0",
-    "zod": "^4.4.3",
+    "zod": "3.25.76",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
@@ -36,6 +38,7 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
+    "archiver": "^8.0.0",
     "cross-env": "^10.1.0",
     "esbuild": "^0.28.1",
     "eslint": "^10.7.0",
@@ -46,6 +49,7 @@
     "jsdom": "^29.1.1",
     "playwright": "^1.61.1",
     "prettier": "^3.9.5",
+    "sharp": "^0.35.3",
     "tailwindcss": "^4.3.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.64.0",
