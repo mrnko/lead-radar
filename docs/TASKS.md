@@ -5,7 +5,7 @@
 - [x] Этап 3: MV3 runtime и восстановление
 - [x] Этап 4: Google Maps DOM provider
 - [x] Этап 5: интерфейс и пользовательские функции
-- [ ] Этап 6: MVP-проверка и E2E
+- [x] Этап 6: MVP-проверка и E2E
 - [ ] Этап 7: Chrome Web Store package
 
 ## Журнал проверок
@@ -17,3 +17,4 @@
 - Этап 3: typecheck ✓, lint ✓, tests 27/27 ✓, build ✓.
 - Этап 4: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; EN/UK/RU fixtures ✓.
 - Этап 5: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; визуальная проверка desktop/400px ✓.
+- Этап 6: typecheck ✓, lint ✓, unit/integration 32/32 ✓, Playwright 2/2 ✓, MV3 build audit ✓.
