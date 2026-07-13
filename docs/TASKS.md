@@ -4,7 +4,7 @@
 - [x] Этап 2: доменная логика и IndexedDB
 - [x] Этап 3: MV3 runtime и восстановление
 - [x] Этап 4: Google Maps DOM provider
-- [ ] Этап 5: интерфейс и пользовательские функции
+- [x] Этап 5: интерфейс и пользовательские функции
 - [ ] Этап 6: MVP-проверка и E2E
 - [ ] Этап 7: Chrome Web Store package
 
@@ -16,3 +16,4 @@
 - Этап 2: typecheck ✓, lint ✓, tests 22/22 ✓, build ✓.
 - Этап 3: typecheck ✓, lint ✓, tests 27/27 ✓, build ✓.
 - Этап 4: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; EN/UK/RU fixtures ✓.
+- Этап 5: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; визуальная проверка desktop/400px ✓.
