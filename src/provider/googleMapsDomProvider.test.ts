@@ -21,7 +21,9 @@ describe('GoogleMapsDomProvider', () => {
     expect(detection.ok && detection.value.feedDetected).toBe(true);
     const references = provider.listCardReferences();
     expect(references.ok && references.value).toHaveLength(1);
-    expect(references.ok && references.value[0]?.sourceReference).toContain('/maps/place/Alpha+Clinic');
+    expect(references.ok && references.value[0]?.sourceReference).toContain(
+      '/maps/place/Alpha+Clinic',
+    );
   });
 
   it('parses an English fixture', async () => {
@@ -73,7 +75,8 @@ describe('GoogleMapsDomProvider', () => {
   });
 
   it('reads machine-readable closed status', async () => {
-    document.body.innerHTML = '<main role="main"><h1>Closed place</h1><div data-business-status="temporarily_closed"></div></main>';
+    document.body.innerHTML =
+      '<main role="main"><h1>Closed place</h1><div data-business-status="temporarily_closed"></div></main>';
     const provider = new GoogleMapsDomProvider(
       document,
       () => 'https://www.google.com/maps/place/closed',
@@ -99,7 +102,9 @@ describe('GoogleMapsDomProvider', () => {
           </article>
         </div>
       </main>`;
-    document.querySelector('a[href*="/maps/place/"]')?.addEventListener('click', (event) => event.preventDefault());
+    document
+      .querySelector('a[href*="/maps/place/"]')
+      ?.addEventListener('click', (event) => event.preventDefault());
     const provider = new GoogleMapsDomProvider(
       document,
       () => 'https://www.google.com/maps/search/dentists',

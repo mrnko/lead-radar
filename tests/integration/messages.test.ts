@@ -26,7 +26,11 @@ describe('runtime message router', () => {
   it('rejects malformed messages', async () => {
     const database = new LeadRadarDatabase(`messages-${crypto.randomUUID()}`);
     databases.push(database);
-    const response = await dispatchRuntimeMessage(new JobService(database, browser), { type: 'NOPE' }, null);
+    const response = await dispatchRuntimeMessage(
+      new JobService(database, browser),
+      { type: 'NOPE' },
+      null,
+    );
     expect(response).toEqual({
       ok: false,
       error: { code: 'invalid_message', message: 'Отримано некоректне повідомлення' },

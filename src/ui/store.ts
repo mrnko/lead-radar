@@ -58,7 +58,10 @@ export const useAppStore = create<AppStore>((set, get) => ({
       const snapshot = await loadSnapshot();
       set({ ...snapshot, loading: false, error: null });
     } catch (error) {
-      set({ error: error instanceof Error ? error.message : 'Не вдалося завантажити дані', loading: false });
+      set({
+        error: error instanceof Error ? error.message : 'Не вдалося завантажити дані',
+        loading: false,
+      });
     }
   },
 

@@ -72,7 +72,10 @@ describe('JobService', () => {
       filters: { ...defaultFilters, excludePreviouslyCollected: false },
     });
     expect(job.status).toBe('starting');
-    const command = await service.contentReady(job.tabId as number, 'https://www.google.com/maps/search/clinic');
+    const command = await service.contentReady(
+      job.tabId as number,
+      'https://www.google.com/maps/search/clinic',
+    );
     expect(command?.type).toBe('RUN_JOB');
 
     await service.registerReferences(job.id, ['/maps/place/one', '/maps/place/one']);

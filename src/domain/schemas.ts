@@ -54,14 +54,22 @@ export const searchFiltersSchema = z
       filters.ratingMax !== null &&
       filters.ratingMin > filters.ratingMax
     ) {
-      context.addIssue({ code: 'custom', path: ['ratingMax'], message: 'Максимум менший за мінімум' });
+      context.addIssue({
+        code: 'custom',
+        path: ['ratingMax'],
+        message: 'Максимум менший за мінімум',
+      });
     }
     if (
       filters.reviewsMin !== null &&
       filters.reviewsMax !== null &&
       filters.reviewsMin > filters.reviewsMax
     ) {
-      context.addIssue({ code: 'custom', path: ['reviewsMax'], message: 'Максимум менший за мінімум' });
+      context.addIssue({
+        code: 'custom',
+        path: ['reviewsMax'],
+        message: 'Максимум менший за мінімум',
+      });
     }
   });
 

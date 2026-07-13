@@ -85,7 +85,10 @@ export class JobService {
     const tab = updated.tabId === null ? null : await this.browser.getTab(updated.tabId);
     if (!tab?.url?.startsWith('https://www.google.com/maps/')) {
       const created = await this.browser.createTab(buildGoogleMapsSearchUrl(updated));
-      await this.database.searchJobs.update(jobId, { tabId: created.id, revision: updated.revision + 1 });
+      await this.database.searchJobs.update(jobId, {
+        tabId: created.id,
+        revision: updated.revision + 1,
+      });
       updated = (await this.database.searchJobs.get(jobId)) as SearchJob;
       return updated;
     }
@@ -267,7 +270,10 @@ export class JobService {
     return this.transition(jobId, 'completed', { finishedAt: now() });
   }
 
-  async providerFailure(jobId: string, error: { code: string; message: string }): Promise<SearchJob> {
+  async providerFailure(
+    jobId: string,
+    error: { code: string; message: string },
+  ): Promise<SearchJob> {
     const job = await this.requireJob(jobId);
     if (job.status !== 'running' && job.status !== 'starting') return job;
     await this.database.searchJobs.update(jobId, {
@@ -294,7 +300,10 @@ export class JobService {
   }
 
   async recoverActiveJobs(): Promise<number> {
-    const active = await this.database.searchJobs.where('status').anyOf('starting', 'running').toArray();
+    const active = await this.database.searchJobs
+      .where('status')
+      .anyOf('starting', 'running')
+      .toArray();
     await this.database.transaction('rw', this.database.searchJobs, async () => {
       for (const job of active) {
         await this.database.searchJobs.update(job.id, {
@@ -327,15 +336,17 @@ export class JobService {
           : this.database.leads.orderBy('collectedAt').reverse().toArray();
       case 'PRESET_LIST':
         return this.database.presets.orderBy('updatedAt').reverse().toArray();
-      case 'PRESET_SAVE':
-        {
-          const existing = await this.database.presets.where('name').equals(request.preset.name).first();
-          const preset = existing
-            ? { ...request.preset, id: existing.id, createdAt: existing.createdAt }
-            : request.preset;
-          await this.database.presets.put(preset);
-          return preset;
-        }
+      case 'PRESET_SAVE': {
+        const existing = await this.database.presets
+          .where('name')
+          .equals(request.preset.name)
+          .first();
+        const preset = existing
+          ? { ...request.preset, id: existing.id, createdAt: existing.createdAt }
+          : request.preset;
+        await this.database.presets.put(preset);
+        return preset;
+      }
       case 'PRESET_DELETE':
         await this.database.presets.delete(request.presetId);
         return true;
@@ -375,7 +386,10 @@ export class JobService {
   }
 
   private async runCommand(job: SearchJob): Promise<ContentCommand> {
-    const references = await this.database.jobReferences.where('searchJobId').equals(job.id).toArray();
+    const references = await this.database.jobReferences
+      .where('searchJobId')
+      .equals(job.id)
+      .toArray();
     return {
       type: 'RUN_JOB',
       jobId: job.id,
@@ -424,13 +438,9 @@ export class JobService {
     await Promise.all(
       activeJobs.map((job) => this.trySend(job.tabId, { type: 'STOP_JOB', jobId: job.id })),
     );
-    await this.database.transaction(
-      'rw',
-      this.database.tables,
-      async () => {
-        await Promise.all(this.database.tables.map((table) => table.clear()));
-      },
-    );
+    await this.database.transaction('rw', this.database.tables, async () => {
+      await Promise.all(this.database.tables.map((table) => table.clear()));
+    });
     return true;
   }
 }

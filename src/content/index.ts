@@ -20,8 +20,8 @@ function isContentCommand(value: unknown): value is ContentCommand {
   if (command.type !== 'RUN_JOB') return false;
   return Boolean(
     command.input &&
-      typeof command.input === 'object' &&
-      Array.isArray(command.processedReferences),
+    typeof command.input === 'object' &&
+    Array.isArray(command.processedReferences),
   );
 }
 

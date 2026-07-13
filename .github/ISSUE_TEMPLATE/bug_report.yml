@@ -1,0 +1,33 @@
+name: Помилка
+description: Повідомити про відтворювану проблему LeadRadar
+title: '[Bug]: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Не додавайте персональні дані або сирий DOM Google Maps.
+  - type: input
+    id: version
+    attributes:
+      label: Версії
+      description: Версії LeadRadar і Chrome.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Опис
+      description: Що сталося та чого ви очікували?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Кроки відтворення
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Знеособлена діагностика
+      description: Коди помилок і стан парсера без персональних даних та DOM.

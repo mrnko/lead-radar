@@ -28,7 +28,11 @@ function protectFormula(value: string): string {
 }
 
 function escapeCell(value: unknown): string {
-  const raw = Array.isArray(value) ? value.join('|') : value === null || value === undefined ? '' : String(value);
+  const raw = Array.isArray(value)
+    ? value.join('|')
+    : value === null || value === undefined
+      ? ''
+      : String(value);
   const protectedValue = protectFormula(raw);
   return /[",\r\n]/u.test(protectedValue)
     ? `"${protectedValue.replace(/"/gu, '""')}"`

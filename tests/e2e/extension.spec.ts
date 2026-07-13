@@ -54,6 +54,25 @@ test('keeps search form mounted during background refresh', async () => {
   await page.close();
 });
 
+test('offers search and city autocomplete and opens release notes', async () => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/app.html#/search`);
+
+  await page.getByLabel('Запит').fill('стом');
+  await page.getByRole('option', { name: 'Стоматології' }).click();
+  await expect(page.getByLabel('Запит')).toHaveValue('Стоматології');
+
+  await page.getByLabel('Місто').fill('киї');
+  await page.getByRole('option', { name: 'Київ', exact: true }).click();
+  await expect(page.getByLabel('Місто')).toHaveValue('Київ');
+
+  await expect(page.getByText('Версія 0.2.0')).toBeVisible();
+  await page.getByRole('link', { name: 'Що нового' }).click();
+  await expect(page.getByRole('heading', { name: 'Що нового' })).toBeVisible();
+  await expect(page.getByText('Зручніший старт пошуку')).toBeVisible();
+  await page.close();
+});
+
 test('starts, pauses, resumes and stops a job through MV3 messaging', async () => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extensionId}/app.html#/search`);

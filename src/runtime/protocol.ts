@@ -49,7 +49,11 @@ export const runtimeRequestSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('DATA_CLEAR') }),
   z.object({ type: z.literal('OPEN_APP'), route: z.string().optional() }),
   z.object({ type: z.literal('CONTENT_READY'), currentUrl: z.string() }),
-  z.object({ type: z.literal('CONTENT_DISCOVERED'), jobId: z.string(), references: z.array(z.string()) }),
+  z.object({
+    type: z.literal('CONTENT_DISCOVERED'),
+    jobId: z.string(),
+    references: z.array(z.string()),
+  }),
   z.object({
     type: z.literal('CONTENT_RESULT'),
     jobId: z.string(),
@@ -82,5 +86,4 @@ export type RuntimeRequest = z.infer<typeof runtimeRequestSchema>;
 export type ContentCommand = z.infer<typeof contentCommandSchema>;
 
 export type RuntimeResponse<T = unknown> =
-  | { ok: true; data: T }
-  | { ok: false; error: { code: string; message: string } };
+  { ok: true; data: T } | { ok: false; error: { code: string; message: string } };

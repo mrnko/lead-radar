@@ -22,8 +22,7 @@ export class LeadRadarDatabase extends Dexie {
     this.version(1).stores({
       searchJobs: 'id,status,tabId,createdAt,finishedAt',
       leads: 'id,searchJobId,duplicateKey,collectedAt,&[searchJobId+duplicateKey]',
-      jobReferences:
-        'id,searchJobId,sourceReference,status,&[searchJobId+sourceReference]',
+      jobReferences: 'id,searchJobId,sourceReference,status,&[searchJobId+sourceReference]',
       presets: 'id,&name,updatedAt',
       settings: 'key',
       diagnostics: 'id,searchJobId,tabId,updatedAt',

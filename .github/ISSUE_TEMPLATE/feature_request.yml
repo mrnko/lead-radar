@@ -1,0 +1,24 @@
+name: Пропозиція
+description: Запропонувати покращення LeadRadar
+title: '[Feature]: '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Яку проблему це вирішує?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Запропоноване рішення
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Безпечний обсяг
+      options:
+        - label: Пропозиція не передбачає обхід CAPTCHA, антидетект, прихований збір або збір персональних профілів.
+          required: true

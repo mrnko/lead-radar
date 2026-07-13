@@ -38,7 +38,8 @@ const LABEL_PREFIXES = [
   'сайт',
   'вебсайт',
 ];
-const HOURS_OR_AVAILABILITY = /^(?:open|closed|opens|closes|temporarily|permanently|відкрито|відчинено|зачинено|закрито|відкриється|зачиниться|открыто|закрыто|откроется|закроется)\b/iu;
+const HOURS_OR_AVAILABILITY =
+  /^(?:open|closed|opens|closes|temporarily|permanently|відкрито|відчинено|зачинено|закрито|відкриється|зачиниться|открыто|закрыто|откроется|закроется)\b/iu;
 
 function providerError(
   code: ProviderErrorCode,
@@ -128,7 +129,11 @@ function waitFor(
     const abort = () => finish(false);
     const timeout = setTimeout(() => finish(false), timeoutMs);
     signal?.addEventListener('abort', abort, { once: true });
-    observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+    });
   });
 }
 
@@ -165,14 +170,18 @@ export class GoogleMapsDomProvider implements DataProvider {
     if (blocked) {
       return this.fail('blocked_interaction', 'Google вимагає дії користувача', false);
     }
-    return { ok: true, value: { currentUrl: url, supported, feedDetected, detailsPanelDetected, blocked } };
+    return {
+      ok: true,
+      value: { currentUrl: url, supported, feedDetected, detailsPanelDetected, blocked },
+    };
   }
 
   listCardReferences(): ProviderResult<CardReference[]> {
     const detection = this.detectPage();
     if (!detection.ok) return detection;
     const feed = this.findFeed();
-    if (!feed) return this.fail('feed_not_found', 'Стрічку результатів Google Maps не знайдено', true);
+    if (!feed)
+      return this.fail('feed_not_found', 'Стрічку результатів Google Maps не знайдено', true);
 
     const anchors = [
       ...feed.querySelectorAll<HTMLAnchorElement>('a[href*="/maps/place/"]'),
@@ -189,17 +198,24 @@ export class GoogleMapsDomProvider implements DataProvider {
       references.set(sourceReference, { sourceReference, mapsUrl });
     }
     if (anchors.length === 0) {
-      this.unknownCardCount += feed.querySelectorAll('[data-result-index], [role="article"]').length;
+      this.unknownCardCount += feed.querySelectorAll(
+        '[data-result-index], [role="article"]',
+      ).length;
     }
     return { ok: true, value: [...references.values()] };
   }
 
   async openCard(reference: CardReference, signal?: AbortSignal): Promise<ProviderResult<void>> {
-    const anchor = [...(this.findFeed()?.querySelectorAll<HTMLAnchorElement>('a[href*="/maps/place/"]') ?? [])].find(
-      (candidate) => normalizeMapsReference(candidate.href) === reference.sourceReference,
-    );
+    const anchor = [
+      ...(this.findFeed()?.querySelectorAll<HTMLAnchorElement>('a[href*="/maps/place/"]') ?? []),
+    ].find((candidate) => normalizeMapsReference(candidate.href) === reference.sourceReference);
     if (!anchor) {
-      return this.fail('card_not_found', 'Картка зникла з віртуальної стрічки', true, reference.sourceReference);
+      return this.fail(
+        'card_not_found',
+        'Картка зникла з віртуальної стрічки',
+        true,
+        reference.sourceReference,
+      );
     }
     this.activeCardRoot = anchor.closest('[role="article"]') ?? anchor.parentElement;
     this.activeSourceReference = reference.sourceReference;
@@ -222,27 +238,40 @@ export class GoogleMapsDomProvider implements DataProvider {
     }
     return changed || this.activeCardRoot
       ? { ok: true, value: undefined }
-      : this.fail('details_timeout', 'Панель організації не відкрилася вчасно', true, reference.sourceReference);
+      : this.fail(
+          'details_timeout',
+          'Панель організації не відкрилася вчасно',
+          true,
+          reference.sourceReference,
+        );
   }
 
   async parseCurrentCard(reference: CardReference): Promise<ProviderResult<ParsedBusiness>> {
     try {
-      const cardRoot = this.activeSourceReference === reference.sourceReference
-        ? this.activeCardRoot
-        : this.findCardRoot(reference);
+      const cardRoot =
+        this.activeSourceReference === reference.sourceReference
+          ? this.activeCardRoot
+          : this.findCardRoot(reference);
       const cardName = elementValue(cardRoot?.querySelector('a[href*="/maps/place/"]') ?? null);
       const detailsNameElement = this.findDetailsNameElement();
       const detailsName = elementValue(detailsNameElement);
-      const detailsMatch = !this.activeCardRoot || !cardName || (
-        detailsName !== null && normalizeText(detailsName) === normalizeText(cardName)
-      );
-      const detailsRoot = detailsMatch && detailsNameElement
-        ? detailsNameElement.closest('[role="main"]') ?? detailsNameElement.parentElement
-        : null;
+      const detailsMatch =
+        !this.activeCardRoot ||
+        !cardName ||
+        (detailsName !== null && normalizeText(detailsName) === normalizeText(cardName));
+      const detailsRoot =
+        detailsMatch && detailsNameElement
+          ? (detailsNameElement.closest('[role="main"]') ?? detailsNameElement.parentElement)
+          : null;
       const root: ParentNode = detailsRoot ?? cardRoot ?? this.document;
       const name = detailsRoot ? detailsName : cardName;
       if (!name) {
-        return this.fail('field_parse_error', 'Не вдалося визначити назву організації', true, reference.sourceReference);
+        return this.fail(
+          'field_parse_error',
+          'Не вдалося визначити назву організації',
+          true,
+          reference.sourceReference,
+        );
       }
       let category = elementValue(
         firstElement(root, [
@@ -294,9 +323,10 @@ export class GoogleMapsDomProvider implements DataProvider {
         'button[aria-label*="отзыв" i]',
         '[data-review-count]',
       ]);
-      const reviewCountRaw = parseLocalizedNumber(
-        reviewElement?.getAttribute('data-review-count') ?? elementValue(reviewElement),
-      ) ?? (cardRoot ? reviewCountFromCard(cardRoot) : null);
+      const reviewCountRaw =
+        parseLocalizedNumber(
+          reviewElement?.getAttribute('data-review-count') ?? elementValue(reviewElement),
+        ) ?? (cardRoot ? reviewCountFromCard(cardRoot) : null);
       if (cardRoot && (!category || !address)) {
         const candidates = cardLeafTexts(cardRoot).filter((value) => {
           if (normalizeText(value) === normalizeText(name)) return false;
@@ -307,9 +337,10 @@ export class GoogleMapsDomProvider implements DataProvider {
         category ??= candidates[0] ?? null;
         address ??= candidates[1] ?? null;
       }
-      const mapsUrl = detailsRoot && this.currentUrl().includes('/maps/place/')
-        ? this.currentUrl()
-        : new URL(reference.mapsUrl, 'https://www.google.com').toString();
+      const mapsUrl =
+        detailsRoot && this.currentUrl().includes('/maps/place/')
+          ? this.currentUrl()
+          : new URL(reference.mapsUrl, 'https://www.google.com').toString();
       const coordinates = coordinatesFromUrl(mapsUrl);
       const businessStatus = this.readBusinessStatus(root);
       const value: ParsedBusiness = {
@@ -343,7 +374,8 @@ export class GoogleMapsDomProvider implements DataProvider {
 
   scrollFeed(): ProviderResult<boolean> {
     const feed = this.findFeed();
-    if (!feed) return this.fail('feed_not_found', 'Стрічку результатів Google Maps не знайдено', true);
+    if (!feed)
+      return this.fail('feed_not_found', 'Стрічку результатів Google Maps не знайдено', true);
     if (feed instanceof HTMLElement) {
       feed.scrollTop = feed.scrollHeight;
       feed.dispatchEvent(new Event('scroll', { bubbles: true }));
@@ -364,15 +396,18 @@ export class GoogleMapsDomProvider implements DataProvider {
   }
 
   private findFeed(): Element | null {
-    const semanticFeed = firstElement(this.document, ['[role="feed"]', '[role="main"] [role="feed"]']);
+    const semanticFeed = firstElement(this.document, [
+      '[role="feed"]',
+      '[role="main"] [role="feed"]',
+    ]);
     if (semanticFeed) return semanticFeed;
     return this.document.querySelector('a[href*="/maps/place/"]')?.closest('[role="main"]') ?? null;
   }
 
   private findCardRoot(reference: CardReference): Element | null {
-    const anchor = [...(this.findFeed()?.querySelectorAll<HTMLAnchorElement>('a[href*="/maps/place/"]') ?? [])].find(
-      (candidate) => normalizeMapsReference(candidate.href) === reference.sourceReference,
-    );
+    const anchor = [
+      ...(this.findFeed()?.querySelectorAll<HTMLAnchorElement>('a[href*="/maps/place/"]') ?? []),
+    ].find((candidate) => normalizeMapsReference(candidate.href) === reference.sourceReference);
     return anchor?.closest('[role="article"]') ?? anchor?.parentElement ?? null;
   }
 

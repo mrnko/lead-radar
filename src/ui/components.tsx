@@ -1,4 +1,9 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+} from 'react';
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
@@ -17,7 +22,9 @@ export function Button({
   tone = 'primary',
   className = '',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'primary' | 'secondary' | 'danger' | 'ghost' }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  tone?: 'primary' | 'secondary' | 'danger' | 'ghost';
+}) {
   const tones = {
     primary: 'bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-300',
     secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
@@ -33,10 +40,22 @@ export function Button({
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${className}`}>{children}</section>;
+  return (
+    <section className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${className}`}>
+      {children}
+    </section>
+  );
 }
 
-export function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
+export function Field({
+  label,
+  error,
+  children,
+}: {
+  label: string;
+  error?: string;
+  children: ReactNode;
+}) {
   return (
     <label className="grid gap-1.5 text-sm font-medium text-slate-700">
       <span>{label}</span>
@@ -84,14 +103,20 @@ export function StatusBadge({ status }: { status: keyof typeof statusLabels }) {
     stopped: 'bg-slate-100 text-slate-600',
     failed: 'bg-red-50 text-red-700',
   };
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${colors[status]}`}>{statusLabels[status]}</span>;
+  return (
+    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${colors[status]}`}>
+      {statusLabels[status]}
+    </span>
+  );
 }
 
 export function EmptyState({ title, description }: { title: string; description: string }) {
   return (
     <div className="grid min-h-44 place-items-center p-8 text-center">
       <div>
-        <div className="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-blue-50 text-xl text-blue-600">◎</div>
+        <div className="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-blue-50 text-xl text-blue-600">
+          ◎
+        </div>
         <p className="font-medium text-slate-800">{title}</p>
         <p className="mt-1 max-w-md text-sm text-slate-500">{description}</p>
       </div>

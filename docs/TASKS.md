@@ -23,3 +23,4 @@
 - Виправлення мерехтіння UI: фонове оновлення більше не вмикає loading-state; регресійний E2E ✓.
 - Українська локалізація та перейменування на LeadRadar: typecheck ✓, lint ✓, unit/integration 33/33 ✓, Playwright 3/3 ✓, screenshots/ZIP ✓.
 - Google Maps parser v2: коректне визначення details panel і fallback на публічну картку видачі без `details_timeout`; typecheck ✓, lint ✓, tests 34/34 ✓, Playwright 3/3 ✓, build/ZIP ✓.
+- LeadRadar 0.2.0: заголовки розділів, автодоповнення запитів і міст України, футер, журнал змін, клікабельні адреси та GitHub-файли; typecheck ✓, lint ✓, unit/integration 36/36 ✓, Playwright 4/4 ✓, build audit ✓.

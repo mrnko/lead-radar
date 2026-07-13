@@ -25,12 +25,33 @@ export function evaluateFilters(
     (passed ? matchedFilters : rejectedReasons).push(code);
   };
 
-  evaluate(filters.website !== 'any', filters.website === 'present' === business.hasWebsite, 'website');
-  evaluate(filters.phone !== 'any', filters.phone === 'present' === business.hasPhone, 'phone');
-  evaluate(filters.ratingMin !== null, business.rating !== null && business.rating >= (filters.ratingMin ?? 0), 'rating_min');
-  evaluate(filters.ratingMax !== null, business.rating !== null && business.rating <= (filters.ratingMax ?? 5), 'rating_max');
-  evaluate(filters.reviewsMin !== null, business.reviewCount !== null && business.reviewCount >= (filters.reviewsMin ?? 0), 'reviews_min');
-  evaluate(filters.reviewsMax !== null, business.reviewCount !== null && business.reviewCount <= (filters.reviewsMax ?? Number.MAX_SAFE_INTEGER), 'reviews_max');
+  evaluate(
+    filters.website !== 'any',
+    (filters.website === 'present') === business.hasWebsite,
+    'website',
+  );
+  evaluate(filters.phone !== 'any', (filters.phone === 'present') === business.hasPhone, 'phone');
+  evaluate(
+    filters.ratingMin !== null,
+    business.rating !== null && business.rating >= (filters.ratingMin ?? 0),
+    'rating_min',
+  );
+  evaluate(
+    filters.ratingMax !== null,
+    business.rating !== null && business.rating <= (filters.ratingMax ?? 5),
+    'rating_max',
+  );
+  evaluate(
+    filters.reviewsMin !== null,
+    business.reviewCount !== null && business.reviewCount >= (filters.reviewsMin ?? 0),
+    'reviews_min',
+  );
+  evaluate(
+    filters.reviewsMax !== null,
+    business.reviewCount !== null &&
+      business.reviewCount <= (filters.reviewsMax ?? Number.MAX_SAFE_INTEGER),
+    'reviews_max',
+  );
   evaluate(
     filters.includedCategories.length > 0,
     textMatches(business.category, filters.includedCategories),
@@ -45,7 +66,9 @@ export function evaluateFilters(
   const searchable = [business.name, business.category, business.address].filter(
     (value): value is string => Boolean(value),
   );
-  const containsExcludedWord = searchable.some((value) => textMatches(value, filters.excludedWords));
+  const containsExcludedWord = searchable.some((value) =>
+    textMatches(value, filters.excludedWords),
+  );
   evaluate(filters.excludedWords.length > 0, !containsExcludedWord, 'excluded_words');
 
   const isClosed =
