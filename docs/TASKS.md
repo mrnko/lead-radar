@@ -18,4 +18,5 @@
 - Этап 4: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; EN/UK/RU fixtures ✓.
 - Этап 5: typecheck ✓, lint ✓, tests 32/32 ✓, build ✓; визуальная проверка desktop/400px ✓.
 - Этап 6: typecheck ✓, lint ✓, unit/integration 32/32 ✓, Playwright 2/2 ✓, MV3 build audit ✓.
-- Этап 7: typecheck ✓, lint ✓, unit/integration 32/32 ✓, Playwright 2/2 ✓, icons/screenshots/ZIP ✓, remote code/eval audit ✓.
+- Этап 7: typecheck ✓, lint ✓, unit/integration 33/33 ✓, Playwright 2/2 ✓, icons/screenshots/ZIP ✓, remote code/eval audit ✓.
+- Финальный аудит: ожидание позднего feed, безопасная очистка активной задачи и upsert пресетов ✓.

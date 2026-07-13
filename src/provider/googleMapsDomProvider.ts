@@ -323,6 +323,12 @@ export class GoogleMapsDomProvider implements DataProvider {
       : [...this.document.querySelectorAll('[role="main"] span, [role="main"] div')]
           .map((element) => normalizeText(element.textContent ?? ''))
           .filter((value) => value.length > 0 && value.length < 80);
+    if (['permanently_closed', 'closed_permanently'].includes(rawMachine)) {
+      return 'permanently_closed';
+    }
+    if (['temporarily_closed', 'closed_temporarily'].includes(rawMachine)) {
+      return 'temporarily_closed';
+    }
     if (candidates.some((value) => CLOSED_PERMANENTLY.includes(value))) return 'permanently_closed';
     if (candidates.some((value) => CLOSED_TEMPORARILY.includes(value))) return 'temporarily_closed';
     if (['open', 'operational'].includes(rawMachine)) return 'open';

@@ -46,6 +46,7 @@ export class CollectionRunner {
   ): Promise<void> {
     const processed = new Set(command.processedReferences);
     let noGrowthCycles = 0;
+    let feedWaitAttempts = 0;
     const detection = this.provider.detectPage();
     if (!detection.ok) {
       await this.reportFailure(command.jobId, detection.error);
@@ -55,9 +56,15 @@ export class CollectionRunner {
     while (!signal.aborted && this.activeJobId === command.jobId) {
       const listed = this.provider.listCardReferences();
       if (!listed.ok) {
+        if (listed.error.code === 'feed_not_found' && feedWaitAttempts < 20) {
+          feedWaitAttempts += 1;
+          await wait(500, signal);
+          continue;
+        }
         await this.reportFailure(command.jobId, listed.error);
         return;
       }
+      feedWaitAttempts = 0;
       const pending = listed.value.filter((reference) => !processed.has(reference.sourceReference));
       if (pending.length === 0) {
         noGrowthCycles += 1;

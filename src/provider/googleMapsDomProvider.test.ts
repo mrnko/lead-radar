@@ -71,4 +71,17 @@ describe('GoogleMapsDomProvider', () => {
       error: { code: 'unsupported_page', recoverable: false },
     });
   });
+
+  it('reads machine-readable closed status', async () => {
+    document.body.innerHTML = '<main role="main"><h1>Closed place</h1><div data-business-status="temporarily_closed"></div></main>';
+    const provider = new GoogleMapsDomProvider(
+      document,
+      () => 'https://www.google.com/maps/place/closed',
+    );
+    const result = await provider.parseCurrentCard({
+      sourceReference: 'www.google.com/maps/place/closed',
+      mapsUrl: 'https://www.google.com/maps/place/closed',
+    });
+    expect(result.ok && result.value.businessStatus).toBe('temporarily_closed');
+  });
 });

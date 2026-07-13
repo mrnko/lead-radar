@@ -328,8 +328,14 @@ export class JobService {
       case 'PRESET_LIST':
         return this.database.presets.orderBy('updatedAt').reverse().toArray();
       case 'PRESET_SAVE':
-        await this.database.presets.put(request.preset);
-        return request.preset;
+        {
+          const existing = await this.database.presets.where('name').equals(request.preset.name).first();
+          const preset = existing
+            ? { ...request.preset, id: existing.id, createdAt: existing.createdAt }
+            : request.preset;
+          await this.database.presets.put(preset);
+          return preset;
+        }
       case 'PRESET_DELETE':
         await this.database.presets.delete(request.presetId);
         return true;
@@ -411,6 +417,13 @@ export class JobService {
   }
 
   private async clearData(): Promise<boolean> {
+    const activeJobs = await this.database.searchJobs
+      .where('status')
+      .anyOf('draft', 'starting', 'running', 'paused')
+      .toArray();
+    await Promise.all(
+      activeJobs.map((job) => this.trySend(job.tabId, { type: 'STOP_JOB', jobId: job.id })),
+    );
     await this.database.transaction(
       'rw',
       this.database.tables,
