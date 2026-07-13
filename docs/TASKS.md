@@ -2,7 +2,7 @@
 
 - [x] Этап 1: документация и scaffold
 - [x] Этап 2: доменная логика и IndexedDB
-- [ ] Этап 3: MV3 runtime и восстановление
+- [x] Этап 3: MV3 runtime и восстановление
 - [ ] Этап 4: Google Maps DOM provider
 - [ ] Этап 5: интерфейс и пользовательские функции
 - [ ] Этап 6: MVP-проверка и E2E
@@ -14,3 +14,4 @@
 
 - Этап 1: typecheck ✓, lint ✓, tests 1/1 ✓, build ✓.
 - Этап 2: typecheck ✓, lint ✓, tests 22/22 ✓, build ✓.
+- Этап 3: typecheck ✓, lint ✓, tests 27/27 ✓, build ✓.

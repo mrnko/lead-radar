@@ -20,7 +20,7 @@ export class LocalScoutDatabase extends Dexie {
   constructor(name = 'LocalScout') {
     super(name);
     this.version(1).stores({
-      searchJobs: 'id,status,createdAt,finishedAt',
+      searchJobs: 'id,status,tabId,createdAt,finishedAt',
       leads: 'id,searchJobId,duplicateKey,collectedAt,&[searchJobId+duplicateKey]',
       jobReferences:
         'id,searchJobId,sourceReference,status,&[searchJobId+sourceReference]',
