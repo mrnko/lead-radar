@@ -20,3 +20,4 @@
 - Этап 6: typecheck ✓, lint ✓, unit/integration 32/32 ✓, Playwright 2/2 ✓, MV3 build audit ✓.
 - Этап 7: typecheck ✓, lint ✓, unit/integration 33/33 ✓, Playwright 2/2 ✓, icons/screenshots/ZIP ✓, remote code/eval audit ✓.
 - Финальный аудит: ожидание позднего feed, безопасная очистка активной задачи и upsert пресетов ✓.
+- Исправление мигания UI: фоновое обновление больше не включает loading-state; регрессионный E2E ✓.

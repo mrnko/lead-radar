@@ -43,6 +43,17 @@ test('loads both extension surfaces', async () => {
   await sidepanel.close();
 });
 
+test('keeps search form mounted during background refresh', async () => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/app.html#/search`);
+  await page.getByLabel('Запрос').fill('stable query');
+
+  await page.waitForTimeout(1_800);
+
+  await expect(page.getByLabel('Запрос')).toHaveValue('stable query');
+  await page.close();
+});
+
 test('starts, pauses, resumes and stops a job through MV3 messaging', async () => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extensionId}/app.html#/search`);

@@ -55,8 +55,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
 
   async refresh() {
     try {
-      set({ ...(get().jobs.length === 0 ? { loading: true } : {}), error: null });
-      set({ ...(await loadSnapshot()), loading: false });
+      const snapshot = await loadSnapshot();
+      set({ ...snapshot, loading: false, error: null });
     } catch (error) {
       set({ error: error instanceof Error ? error.message : 'Не удалось загрузить данные', loading: false });
     }
