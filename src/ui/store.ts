@@ -4,6 +4,8 @@ import type {
   DiagnosticSnapshot,
   Lead,
   Preset,
+  SavedLead,
+  SavedLeadStatus,
   SearchInput,
   SearchJob,
   SettingRecord,
@@ -14,6 +16,7 @@ interface AppStore {
   activeJob: SearchJob | null;
   jobs: SearchJob[];
   leads: Lead[];
+  savedLeads: SavedLead[];
   presets: Preset[];
   diagnostics: DiagnosticSnapshot[];
   settings: SettingRecord[];
@@ -27,6 +30,10 @@ interface AppStore {
   savePreset(preset: Preset): Promise<void>;
   deletePreset(presetId: string): Promise<void>;
   clearLeads(): Promise<void>;
+  saveLead(lead: Lead): Promise<void>;
+  deleteSavedLead(leadId: string): Promise<void>;
+  setSavedLeadStatus(leadId: string, status: SavedLeadStatus): Promise<void>;
+  clearSavedLeads(): Promise<void>;
   clearHistory(): Promise<void>;
   setSetting(setting: SettingRecord): Promise<void>;
   clearData(): Promise<void>;
@@ -34,21 +41,23 @@ interface AppStore {
 }
 
 async function loadSnapshot() {
-  const [activeJob, jobs, leads, presets, diagnostics, settings] = await Promise.all([
+  const [activeJob, jobs, leads, savedLeads, presets, diagnostics, settings] = await Promise.all([
     sendRuntime<SearchJob | null>({ type: 'JOB_GET_ACTIVE' }),
     sendRuntime<SearchJob[]>({ type: 'JOB_LIST' }),
     sendRuntime<Lead[]>({ type: 'LEAD_LIST' }),
+    sendRuntime<SavedLead[]>({ type: 'SAVED_LEAD_LIST' }),
     sendRuntime<Preset[]>({ type: 'PRESET_LIST' }),
     sendRuntime<DiagnosticSnapshot[]>({ type: 'DIAGNOSTICS_LIST' }),
     sendRuntime<SettingRecord[]>({ type: 'SETTINGS_LIST' }),
   ]);
-  return { activeJob, jobs, leads, presets, diagnostics, settings };
+  return { activeJob, jobs, leads, savedLeads, presets, diagnostics, settings };
 }
 
 export const useAppStore = create<AppStore>((set, get) => ({
   activeJob: null,
   jobs: [],
   leads: [],
+  savedLeads: [],
   presets: [],
   diagnostics: [],
   settings: [],
@@ -104,6 +113,26 @@ export const useAppStore = create<AppStore>((set, get) => ({
 
   async clearLeads() {
     await sendRuntime<boolean>({ type: 'LEADS_CLEAR' });
+    await get().refresh();
+  },
+
+  async saveLead(lead) {
+    await sendRuntime<SavedLead>({ type: 'SAVED_LEAD_SAVE', lead });
+    await get().refresh();
+  },
+
+  async deleteSavedLead(leadId) {
+    await sendRuntime<boolean>({ type: 'SAVED_LEAD_DELETE', leadId });
+    await get().refresh();
+  },
+
+  async setSavedLeadStatus(leadId, status) {
+    await sendRuntime<SavedLead>({ type: 'SAVED_LEAD_STATUS_SET', leadId, status });
+    await get().refresh();
+  },
+
+  async clearSavedLeads() {
+    await sendRuntime<boolean>({ type: 'SAVED_LEADS_CLEAR' });
     await get().refresh();
   },
 

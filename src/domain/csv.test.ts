@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { leadsToCsv } from './csv';
-import type { Lead } from './schemas';
+import { leadsToCsv, savedLeadsToCsv } from './csv';
+import type { Lead, SavedLead } from './schemas';
 
 const lead: Lead = {
   id: 'lead-1',
@@ -33,5 +33,17 @@ describe('leadsToCsv', () => {
     expect(csv).toContain('"\'=SUM(1,2)"');
     expect(csv).toContain('"Clinic, Dental"');
     expect(csv).toContain('website|phone');
+  });
+
+  it('includes workflow fields when saved leads are exported', () => {
+    const savedLead: SavedLead = {
+      ...lead,
+      status: 'processed',
+      savedAt: '2026-01-02T00:00:00.000Z',
+      statusUpdatedAt: '2026-01-03T00:00:00.000Z',
+    };
+    const csv = savedLeadsToCsv([savedLead]);
+    expect(csv).toContain('status,savedAt,statusUpdatedAt');
+    expect(csv).toContain('processed,2026-01-02T00:00:00.000Z');
   });
 });

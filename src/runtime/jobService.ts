@@ -4,6 +4,7 @@ import { normalizePhone, normalizeUrl } from '../domain/normalization';
 import {
   diagnosticSnapshotSchema,
   parsedBusinessSchema,
+  savedLeadSchema,
   searchInputSchema,
   type DiagnosticSnapshot,
   type JobReference,
@@ -336,6 +337,36 @@ export class JobService {
           : this.database.leads.orderBy('collectedAt').reverse().toArray();
       case 'LEADS_CLEAR':
         await this.database.leads.clear();
+        return true;
+      case 'SAVED_LEAD_LIST':
+        return this.database.savedLeads.orderBy('savedAt').reverse().toArray();
+      case 'SAVED_LEAD_SAVE': {
+        const existing = await this.database.savedLeads.get(request.lead.id);
+        if (existing) return existing;
+        const timestamp = now();
+        const savedLead = savedLeadSchema.parse({
+          ...request.lead,
+          savedAt: timestamp,
+          status: 'pending',
+          statusUpdatedAt: timestamp,
+        });
+        await this.database.savedLeads.add(savedLead);
+        return savedLead;
+      }
+      case 'SAVED_LEAD_DELETE':
+        await this.database.savedLeads.delete(request.leadId);
+        return true;
+      case 'SAVED_LEAD_STATUS_SET': {
+        const savedLead = await this.database.savedLeads.get(request.leadId);
+        if (!savedLead) throw new Error('Збережений лід не знайдено');
+        await this.database.savedLeads.update(request.leadId, {
+          status: request.status,
+          statusUpdatedAt: now(),
+        });
+        return this.database.savedLeads.get(request.leadId);
+      }
+      case 'SAVED_LEADS_CLEAR':
+        await this.database.savedLeads.clear();
         return true;
       case 'HISTORY_CLEAR':
         return this.clearHistory();

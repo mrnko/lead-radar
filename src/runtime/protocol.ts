@@ -3,7 +3,9 @@ import { z } from 'zod';
 import {
   diagnosticSnapshotSchema,
   parsedBusinessSchema,
+  leadSchema,
   presetSchema,
+  savedLeadStatusSchema,
   searchInputSchema,
   settingRecordSchema,
 } from '../domain/schemas';
@@ -41,6 +43,15 @@ export const runtimeRequestSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('JOB_LIST') }),
   z.object({ type: z.literal('LEAD_LIST'), searchJobId: z.string().nullable().optional() }),
   z.object({ type: z.literal('LEADS_CLEAR') }),
+  z.object({ type: z.literal('SAVED_LEAD_LIST') }),
+  z.object({ type: z.literal('SAVED_LEAD_SAVE'), lead: leadSchema }),
+  z.object({ type: z.literal('SAVED_LEAD_DELETE'), leadId: z.string() }),
+  z.object({
+    type: z.literal('SAVED_LEAD_STATUS_SET'),
+    leadId: z.string(),
+    status: savedLeadStatusSchema,
+  }),
+  z.object({ type: z.literal('SAVED_LEADS_CLEAR') }),
   z.object({ type: z.literal('HISTORY_CLEAR') }),
   z.object({ type: z.literal('PRESET_LIST') }),
   z.object({ type: z.literal('PRESET_SAVE'), preset: presetSchema }),

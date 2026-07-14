@@ -16,6 +16,10 @@
 
 Checkpoint кожної виявленої картки: job id, source reference, стан `discovered|processed|filtered|duplicate|error`, optional error code і timestamp. Compound key запобігає повторній обробці після reload.
 
+## SavedLead
+
+Незалежна копія обраного ліда зі статусом `pending|processed|rejected`, часом збереження та часом останньої зміни статусу. Очищення загального списку лідів не видаляє збережені ліди.
+
 ## Додаткові таблиці
 
 - `presets`: назва й повний знімок форми пошуку.

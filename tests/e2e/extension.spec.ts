@@ -34,7 +34,7 @@ test('loads both extension surfaces', async () => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extensionId}/app.html#/search`);
   await expect(page.getByRole('heading', { name: 'Новий пошук' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ліди' })).toBeVisible();
+  await expect(page.locator('a[href="#/leads"]')).toBeVisible();
   await expect(page.getByLabel('Ліміт')).toHaveValue('50');
 
   const sidepanel = await context.newPage();
@@ -52,6 +52,46 @@ test('keeps search form mounted during background refresh', async () => {
   await page.waitForTimeout(1_800);
 
   await expect(page.getByLabel('Запит')).toHaveValue('stable query');
+  await page.close();
+});
+
+test('manages saved leads and their status', async () => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/app.html#/leads`);
+  await page.evaluate(async () => {
+    await chrome.runtime.sendMessage({
+      type: 'SAVED_LEAD_SAVE',
+      lead: {
+        id: 'saved-lead-e2e',
+        searchJobId: 'job-e2e',
+        source: 'google_maps',
+        sourceReference: '/maps/place/saved-lead-e2e',
+        name: 'Saved Clinic E2E',
+        category: 'Clinic',
+        rating: 4.8,
+        reviewCount: 15,
+        address: 'Kyiv',
+        phone: '+380501234567',
+        website: 'https://example.com',
+        mapsUrl: 'https://www.google.com/maps/place/saved-lead-e2e',
+        latitude: 50.4,
+        longitude: 30.5,
+        businessStatus: 'open',
+        hasWebsite: true,
+        hasPhone: true,
+        matchedFilters: [],
+        duplicateKey: 'v1:saved-lead-e2e',
+        collectedAt: '2026-07-14T12:00:00.000Z',
+      },
+    });
+  });
+
+  await page.getByRole('link', { name: 'Збережені ліди' }).click();
+  await expect(page.getByText('Saved Clinic E2E')).toBeVisible();
+  await page.getByLabel('Статус Saved Clinic E2E').selectOption('processed');
+  await expect(page.getByLabel('Статус Saved Clinic E2E')).toHaveValue('processed');
+  await page.getByRole('button', { name: 'Видалити' }).click();
+  await expect(page.getByText('Saved Clinic E2E')).toBeHidden();
   await page.close();
 });
 
@@ -83,7 +123,7 @@ test('starts, pauses, resumes and stops a job through MV3 messaging', async () =
   await page.getByRole('button', { name: 'Почати збір' }).click();
 
   await expect(page.getByText('Поточне завдання')).toBeVisible();
-  await page.getByRole('link', { name: 'Ліди' }).click();
+  await page.locator('a[href="#/leads"]').click();
   await expect(page.getByLabel('Стан поточного пошуку')).toBeVisible();
   await page.getByRole('button', { name: 'Закрити віджет' }).click();
   await expect(page.getByLabel('Стан поточного пошуку')).toBeHidden();

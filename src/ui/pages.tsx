@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 
-import { leadsToCsv } from '../domain/csv';
-import type { Lead } from '../domain/schemas';
+import { leadsToCsv, savedLeadsToCsv } from '../domain/csv';
+import type { Lead, SavedLead, SavedLeadStatus } from '../domain/schemas';
 import { normalizeText } from '../domain/normalization';
 import { releaseNotes } from '../data/releases';
-import { Button, Card, EmptyState, Input, StatusBadge } from './components';
+import { Button, Card, EmptyState, Input, Select, StatusBadge } from './components';
 import { useAppStore } from './store';
 
 function formatDate(value: string | null): string {
@@ -15,18 +15,19 @@ function formatDate(value: string | null): string {
     : '—';
 }
 
-function downloadCsv(leads: Lead[]): void {
-  const blob = new Blob([leadsToCsv(leads)], { type: 'text/csv;charset=utf-8' });
+function downloadCsv(leads: Lead[], name = 'leads'): void {
+  const csv = name === 'saved-leads' ? savedLeadsToCsv(leads as SavedLead[]) : leadsToCsv(leads);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = `leadradar-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+  anchor.download = `leadradar-${name}-${new Date().toISOString().slice(0, 10)}.csv`;
   anchor.click();
   URL.revokeObjectURL(url);
 }
 
 export function LeadsPage() {
-  const { leads, clearLeads } = useAppStore();
+  const { leads, savedLeads, clearLeads, saveLead } = useAppStore();
   const [query, setQuery] = useState('');
   const confirmClear = async () => {
     if (window.confirm('Видалити весь список лідів? Цю дію неможливо скасувати.')) {
@@ -34,17 +35,20 @@ export function LeadsPage() {
       setQuery('');
     }
   };
+  const savedLeadIds = useMemo(() => new Set(savedLeads.map((lead) => lead.id)), [savedLeads]);
   const filtered = useMemo(() => {
     const needle = normalizeText(query);
-    if (!needle) return leads;
-    return leads.filter((lead) =>
-      normalizeText(
-        [lead.name, lead.category, lead.address, lead.phone, lead.website]
-          .filter(Boolean)
-          .join(' '),
-      ).includes(needle),
+    return leads.filter(
+      (lead) =>
+        !savedLeadIds.has(lead.id) &&
+        (!needle ||
+          normalizeText(
+            [lead.name, lead.category, lead.address, lead.phone, lead.website]
+              .filter(Boolean)
+              .join(' '),
+          ).includes(needle)),
     );
-  }, [leads, query]);
+  }, [leads, query, savedLeadIds]);
 
   return (
     <div className="grid gap-5">
@@ -57,7 +61,7 @@ export function LeadsPage() {
           <p className="mt-1 text-sm text-slate-500">Компанії, що пройшли фільтри пошуку.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button disabled={leads.length === 0} onClick={() => downloadCsv(filtered)}>
+          <Button disabled={filtered.length === 0} onClick={() => downloadCsv(filtered)}>
             Експортувати CSV
           </Button>
           <Button tone="danger" disabled={leads.length === 0} onClick={() => void confirmClear()}>
@@ -76,8 +80,20 @@ export function LeadsPage() {
         </div>
         {filtered.length === 0 ? (
           <EmptyState
-            title="Лідів поки немає"
-            description="Запустіть пошук або змініть рядок фільтрації."
+            title={
+              query
+                ? 'Нічого не знайдено'
+                : leads.length > 0
+                  ? 'Усі ліди збережено'
+                  : 'Лідів поки немає'
+            }
+            description={
+              query
+                ? 'Змініть рядок пошуку.'
+                : leads.length > 0
+                  ? 'Вони доступні в розділі «Збережені ліди».'
+                  : 'Запустіть пошук, щоб зібрати нові ліди.'
+            }
           />
         ) : (
           <div className="overflow-x-auto">
@@ -94,19 +110,32 @@ export function LeadsPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((lead) => (
-                  <tr key={lead.id} className="hover:bg-slate-50/70">
+                  <tr key={lead.id} className="group hover:bg-slate-50/70">
                     <td className="px-4 py-3">
-                      <a
-                        className="font-medium text-slate-900 hover:text-blue-600"
-                        href={lead.mapsUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {lead.name}
-                      </a>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {lead.category ?? 'Категорію не визначено'}
-                      </p>
+                      <div className="flex items-start gap-2">
+                        <button
+                          className="-ml-1 grid size-7 shrink-0 place-items-center rounded-lg text-lg text-slate-300 opacity-0 transition hover:bg-amber-50 focus:opacity-100 group-hover:opacity-100"
+                          type="button"
+                          aria-label={`Зберегти ${lead.name}`}
+                          title="Перенести до збережених"
+                          onClick={() => void saveLead(lead)}
+                        >
+                          ☆
+                        </button>
+                        <div>
+                          <a
+                            className="font-medium text-slate-900 hover:text-blue-600"
+                            href={lead.mapsUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {lead.name}
+                          </a>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            {lead.category ?? 'Категорію не визначено'}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       {lead.rating ?? '—'}{' '}
@@ -143,6 +172,166 @@ export function LeadsPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-slate-500">{formatDate(lead.collectedAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+const savedStatusOptions: { value: SavedLeadStatus; label: string }[] = [
+  { value: 'pending', label: 'В очікуванні' },
+  { value: 'processed', label: 'Опрацьовано' },
+  { value: 'rejected', label: 'Не підходить' },
+];
+
+const savedRowColors: Record<SavedLeadStatus, string> = {
+  pending: 'bg-amber-50/40 hover:bg-amber-50/70',
+  processed: 'bg-emerald-50/60 hover:bg-emerald-50',
+  rejected: 'bg-red-50/60 hover:bg-red-50',
+};
+
+export function SavedLeadsPage() {
+  const { savedLeads, deleteSavedLead, setSavedLeadStatus, clearSavedLeads } = useAppStore();
+  const [query, setQuery] = useState('');
+  const filtered = useMemo(() => {
+    const needle = normalizeText(query);
+    if (!needle) return savedLeads;
+    return savedLeads.filter((lead) =>
+      normalizeText(
+        [lead.name, lead.category, lead.address, lead.phone, lead.website]
+          .filter(Boolean)
+          .join(' '),
+      ).includes(needle),
+    );
+  }, [query, savedLeads]);
+
+  const confirmClear = async () => {
+    if (window.confirm('Видалити всі збережені ліди? Цю дію неможливо скасувати.')) {
+      await clearSavedLeads();
+      setQuery('');
+    }
+  };
+
+  return (
+    <div className="grid gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">
+            Обрані компанії
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Збережені ліди</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Ліди для подальшого опрацювання та експорту.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            disabled={filtered.length === 0}
+            onClick={() => downloadCsv(filtered, 'saved-leads')}
+          >
+            Експортувати CSV
+          </Button>
+          <Button
+            tone="danger"
+            disabled={savedLeads.length === 0}
+            onClick={() => void confirmClear()}
+          >
+            Очистити список
+          </Button>
+        </div>
+      </div>
+      <Card className="overflow-hidden">
+        <div className="border-b border-slate-100 p-4">
+          <Input
+            className="max-w-md"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Пошук у збережених лідах"
+          />
+        </div>
+        {filtered.length === 0 ? (
+          <EmptyState
+            title={savedLeads.length === 0 ? 'Збережених лідів поки немає' : 'Нічого не знайдено'}
+            description={
+              savedLeads.length === 0
+                ? 'Наведіть на лід у загальному списку та натисніть зірочку.'
+                : 'Змініть рядок пошуку.'
+            }
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[1060px] text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Компанія</th>
+                  <th className="px-4 py-3">Контакти</th>
+                  <th className="px-4 py-3">Адреса</th>
+                  <th className="px-4 py-3">Статус</th>
+                  <th className="px-4 py-3">Збережено</th>
+                  <th className="px-4 py-3 text-right">Дія</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filtered.map((lead) => (
+                  <tr key={lead.id} className={`transition ${savedRowColors[lead.status]}`}>
+                    <td className="px-4 py-3">
+                      <a
+                        className="font-medium text-slate-900 hover:text-blue-600"
+                        href={lead.mapsUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {lead.name}
+                      </a>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {lead.category ?? 'Категорію не визначено'}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <p>{lead.phone ?? '—'}</p>
+                      {lead.website && (
+                        <a
+                          className="text-xs text-blue-600 hover:underline"
+                          href={lead.website}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Відкрити сайт
+                        </a>
+                      )}
+                    </td>
+                    <td className="max-w-64 px-4 py-3 text-slate-600">{lead.address ?? '—'}</td>
+                    <td className="px-4 py-3">
+                      <Select
+                        className="min-h-9 min-w-40 bg-white/80 py-1"
+                        aria-label={`Статус ${lead.name}`}
+                        value={lead.status}
+                        onChange={(event) =>
+                          void setSavedLeadStatus(lead.id, event.target.value as SavedLeadStatus)
+                        }
+                      >
+                        {savedStatusOptions.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </td>
+                    <td className="px-4 py-3 text-slate-500">{formatDate(lead.savedAt)}</td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-red-700 hover:bg-red-100"
+                        type="button"
+                        onClick={() => void deleteSavedLead(lead.id)}
+                      >
+                        Видалити
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

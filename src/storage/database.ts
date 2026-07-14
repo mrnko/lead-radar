@@ -5,6 +5,7 @@ import type {
   JobReference,
   Lead,
   Preset,
+  SavedLead,
   SearchJob,
   SettingRecord,
 } from '../domain/schemas';
@@ -12,6 +13,7 @@ import type {
 export class LeadRadarDatabase extends Dexie {
   searchJobs!: EntityTable<SearchJob, 'id'>;
   leads!: EntityTable<Lead, 'id'>;
+  savedLeads!: EntityTable<SavedLead, 'id'>;
   jobReferences!: EntityTable<JobReference, 'id'>;
   presets!: EntityTable<Preset, 'id'>;
   settings!: EntityTable<SettingRecord, 'key'>;
@@ -26,6 +28,9 @@ export class LeadRadarDatabase extends Dexie {
       presets: 'id,&name,updatedAt',
       settings: 'key',
       diagnostics: 'id,searchJobId,tabId,updatedAt',
+    });
+    this.version(2).stores({
+      savedLeads: 'id,status,savedAt,duplicateKey',
     });
   }
 }

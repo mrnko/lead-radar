@@ -155,6 +155,33 @@ describe('JobService', () => {
     expect(await database.jobReferences.count()).toBe(0);
   });
 
+  it('saves leads independently and updates their workflow status', async () => {
+    const { database, service } = createService();
+    const job = await service.start({
+      query: 'clinic',
+      city: 'Kyiv',
+      limit: 1,
+      filters: { ...defaultFilters, excludePreviouslyCollected: false },
+    });
+    await service.contentReady(job.tabId as number, 'https://www.google.com/maps/search/clinic');
+    await service.registerReferences(job.id, ['/maps/place/one']);
+    await service.processResult(job.id, '/maps/place/one', { ok: true, value: parsedBusiness });
+    const lead = await database.leads.toCollection().first();
+    expect(lead).toBeDefined();
+
+    await service.handle({ type: 'SAVED_LEAD_SAVE', lead: lead! }, null);
+    await service.handle(
+      { type: 'SAVED_LEAD_STATUS_SET', leadId: lead!.id, status: 'processed' },
+      null,
+    );
+    await service.handle({ type: 'LEADS_CLEAR' }, null);
+
+    expect(await database.leads.count()).toBe(0);
+    expect((await database.savedLeads.get(lead!.id))?.status).toBe('processed');
+    await service.handle({ type: 'SAVED_LEADS_CLEAR' }, null);
+    expect(await database.savedLeads.count()).toBe(0);
+  });
+
   it('does not clear history while a search is active', async () => {
     const { database, service } = createService();
     await service.start({ query: 'cafe', city: 'Lviv', limit: 5, filters: defaultFilters });

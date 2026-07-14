@@ -127,6 +127,14 @@ export const leadSchema = parsedBusinessSchema.extend({
   collectedAt: z.string().datetime(),
 });
 
+export const savedLeadStatusSchema = z.enum(['pending', 'processed', 'rejected']);
+
+export const savedLeadSchema = leadSchema.extend({
+  savedAt: z.string().datetime(),
+  status: savedLeadStatusSchema,
+  statusUpdatedAt: z.string().datetime(),
+});
+
 export const jobReferenceStatusSchema = z.enum([
   'discovered',
   'processed',
@@ -180,6 +188,8 @@ export type SearchInput = z.infer<typeof searchInputSchema>;
 export type SearchJob = z.infer<typeof searchJobSchema>;
 export type ParsedBusiness = z.infer<typeof parsedBusinessSchema>;
 export type Lead = z.infer<typeof leadSchema>;
+export type SavedLead = z.infer<typeof savedLeadSchema>;
+export type SavedLeadStatus = z.infer<typeof savedLeadStatusSchema>;
 export type FilterCode = z.infer<typeof filterCodeSchema>;
 export type JobReference = z.infer<typeof jobReferenceSchema>;
 export type JobReferenceStatus = z.infer<typeof jobReferenceStatusSchema>;

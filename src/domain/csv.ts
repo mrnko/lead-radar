@@ -1,4 +1,4 @@
-import type { Lead } from './schemas';
+import type { Lead, SavedLead } from './schemas';
 
 const columns: (keyof Lead)[] = [
   'id',
@@ -43,6 +43,15 @@ export function leadsToCsv(leads: Lead[]): string {
   const lines = [columns.join(',')];
   for (const lead of leads) {
     lines.push(columns.map((column) => escapeCell(lead[column])).join(','));
+  }
+  return `\uFEFF${lines.join('\r\n')}`;
+}
+
+export function savedLeadsToCsv(leads: SavedLead[]): string {
+  const savedColumns: (keyof SavedLead)[] = [...columns, 'status', 'savedAt', 'statusUpdatedAt'];
+  const lines = [savedColumns.join(',')];
+  for (const lead of leads) {
+    lines.push(savedColumns.map((column) => escapeCell(lead[column])).join(','));
   }
   return `\uFEFF${lines.join('\r\n')}`;
 }

@@ -2,15 +2,24 @@ import { useEffect, useState } from 'react';
 
 import { Button, Logo } from './components';
 import { ActiveJobWidget } from './ActiveJobWidget';
-import { ChangelogPage, DiagnosticsPage, HistoryPage, LeadsPage, SettingsPage } from './pages';
+import {
+  ChangelogPage,
+  DiagnosticsPage,
+  HistoryPage,
+  LeadsPage,
+  SavedLeadsPage,
+  SettingsPage,
+} from './pages';
 import { SearchPage } from './SearchPage';
 import { useAppStore } from './store';
 
-type Route = '/search' | '/leads' | '/history' | '/settings' | '/diagnostics' | '/changelog';
+type Route =
+  '/search' | '/leads' | '/saved-leads' | '/history' | '/settings' | '/diagnostics' | '/changelog';
 
 const navigationRoutes: { route: Route; label: string; icon: string }[] = [
   { route: '/search', label: 'Новий пошук', icon: '▷' },
   { route: '/leads', label: 'Ліди', icon: '♙' },
+  { route: '/saved-leads', label: 'Збережені ліди', icon: '★' },
   { route: '/history', label: 'Історія', icon: '◷' },
   { route: '/settings', label: 'Налаштування', icon: '⌁' },
   { route: '/diagnostics', label: 'Діагностика', icon: '◇' },
@@ -19,6 +28,7 @@ const navigationRoutes: { route: Route; label: string; icon: string }[] = [
 const pageTitles: Record<Route, string> = {
   '/search': 'Новий пошук',
   '/leads': 'Ліди',
+  '/saved-leads': 'Збережені ліди',
   '/history': 'Історія',
   '/settings': 'Налаштування',
   '/diagnostics': 'Діагностика',
@@ -49,6 +59,7 @@ function useRuntimePolling() {
 
 function RoutePage({ route }: { route: Route }) {
   if (route === '/leads') return <LeadsPage />;
+  if (route === '/saved-leads') return <SavedLeadsPage />;
   if (route === '/history') return <HistoryPage />;
   if (route === '/settings') return <SettingsPage />;
   if (route === '/diagnostics') return <DiagnosticsPage />;
