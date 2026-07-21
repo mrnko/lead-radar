@@ -25,7 +25,7 @@
     "dexie": "^4.4.4",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-hook-form": "^7.81.0",
+    "react-hook-form": "^7.82.0",
     "zod": "3.25.76",
     "zustand": "^5.0.14"
   },
