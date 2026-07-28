@@ -23,7 +23,7 @@
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
     "dexie": "^4.4.4",
-    "react": "^19.2.7",
+    "react": "^19.2.8",
     "react-dom": "^19.2.7",
     "react-hook-form": "^7.81.0",
     "zod": "3.25.76",
